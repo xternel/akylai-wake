@@ -1,0 +1,78 @@
+# Words that sound like "Акылай" — used as NEGATIVES (synth_tts.py, record_samples.py).
+# Starter list: please review with a native Kyrgyz speaker and add what false-fires in real tests.
+# One word/phrase per line. Lines starting with # are ignored.
+
+# --- known false triggers from earlier experiments (openww-AkylAi notes) ---
+кулай
+алтынай
+асылай
+бурулай
+чолпонай
+ылай
+мамай
+лайк
+николай
+
+# --- same "-ай / -лай / -дай" ending ---
+Абылай
+кандай
+андай
+мындай
+ушундай
+ошондой
+ыйлай
+ойлой
+сыйлай
+кыйнай
+жыйнай
+алай
+Айдай
+Нурай
+Гүлай
+Сулай
+
+# --- same "акы- / акыл-" onset ---
+акыл
+акылдуу
+акылман
+Акылбек
+акылга
+акыркы
+акча
+Акмарал
+акыйкат
+
+# --- other close shapes ---
+кылайын
+кылалы
+кылабы
+ак ылай
+ылайык
+Айлана
+Айгүл
+Айпери
+Айжан
+Айзада
+Айкөл
+
+# --- Russian (code-switching is common) ---
+давай
+покупай
+сарай
+налей
+окей
+алло
+Аглая
+акула
+привет
+
+# --- other assistants' wake words that may be in the same room ---
+Алиса
+Маруся
+Салют
+
+# --- inflected forms of the name: DECIDE WITH MANAGERS before using them ---
+# Should "Акылайга / Акылайдын / Акылайым" wake the device? If not, uncomment:
+# Акылайга
+# Акылайдын
+# Акылайым

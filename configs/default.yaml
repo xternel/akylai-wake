@@ -1,0 +1,334 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Akylai wake-word training config
+# Every path is relative to the repo root (where you run the scripts from).
+# ─────────────────────────────────────────────────────────────────────────────
+sample_rate: 16000
+window_sec: 1.5          # model looks at the last 1.5 s of audio (Akylai is ~0.5-0.9 s)
+hop_sec: 0.08            # a new score every 80 ms = 1280 samples (same CHUNK as the device app)
+
+paths:
+  raw: data/raw
+  prepared: data/prepared
+  runs: runs
+
+# ── DATA SOURCES (used by scripts/prepare_data.py) ───────────────────────────
+# role:     positive | negative | confusable | speech | noise | rir
+#           positive   = says "Akylai"           negative = short clips that are NOT Akylai
+#           confusable = similar-sounding words  speech   = long ordinary speech (random crops)
+#           noise      = noise/music/TV/room     rir      = room impulse responses
+# split:    auto (val/test fractions below) | train | val | test   (test = never trained on)
+# speaker_from: parent_dir | none   -> lets auto-split keep each speaker in ONE split
+# channel:  pick one channel of multichannel files (device mic array: 0 = processed beam)
+# pattern / exclude (wav_dir): keep files whose NAME matches `pattern` and drop those matching
+#           `exclude` (shell wildcards, case-insensitive, the folder name is never matched)
+# exclude_csv (hf_parquet): CSV with columns file,row of clips to skip (scripts/find_bad_clips.py)
+# negative_role (hf_parquet): role of the rows that are not positive_label (default: negative)
+# half_if_orig_sr (hf_parquet): clips originally recorded at this sample rate are split half train / half test
+# test_speakers (hf_parquet: speaker_id values, wav_dir: folder names): these voices go to test WHOLE
+# split: half -> 50% of the clips to train, 50% to test (hash of the clip), no val
+# Sources whose path does not exist are skipped with a note, so keep the full list.
+sources:
+  - name: hf_v2                    # KaniTTS-research-team/wake-word-metadata-akylai-dataset-v2
+    type: hf_parquet
+    path: data/raw/hf/akylai_v2
+    audio_column: audio
+    label_column: label            # label==positive_label -> positive, else negative
+    positive_label: 1
+    start_ms_column: wake_word_start_ms
+    end_ms_column: wake_word_end_ms
+    negative_role: confusable      # ~83% of its negatives are live near-words (Асылай, Алтынай, Акай)
+    exclude_csv: data/meta/v2_bad.csv   # 115 junk clips: VAD failed, <300 ms, <-60 dB, exact duplicates
+    half_if_orig_sr: 16000         # the 16 kHz tail (= Simonlob 2024): half of it to train, half to test
+    split: auto
+
+  # Simonlob/Wake_word_Akylai (private HF set, 2024). Its negatives and 579 of its positives are the
+  # 16 kHz tail of akylai_v2 (same md5), so only the 143 NEW positives are taken (everything else is in
+  # data/meta/simonlob_exclude.csv, built by scripts/make_simonlob_exclude.py). The table has no word
+  # bounds: the loader finds them by energy. Same source as the tail -> half to train, half to test.
+  - name: simonlob_new
+    type: hf_parquet
+    path: data/raw/hf/simonlob_2024
+    exclude_csv: data/meta/simonlob_exclude.csv
+    split: half
+
+  # Negatives from colleagues, one parquet file each (path may be a file). All are 16 kHz already,
+  # so no test_if_orig_sr here. role overrides the label column (label is 0 everywhere).
+  # The first three are SYNTHETIC (generated with the Akylai TTS, confirmed by the colleagues),
+  # so they go to train only: val/test must be judged on real voices.
+  - name: hard_negatives           # 1094 clips, 1-5 s: names/words in phrases close to Akylai
+    type: hf_parquet               # (кулай, Акыл-, -лай; ky + 100 ru); TTS, 11 voices
+    path: data/raw/shared/hard_negatives.parquet
+    role: confusable
+    split: train
+
+  - name: tts_hard_negatives       # 664 single words, 0.5-2.7 s, mostly names on -ай (Алтынай, Нурай);
+    type: hf_parquet               # 30 words x up to 67 voices, TTS
+    path: data/raw/shared/tts_hard_negatives.parquet
+    role: confusable
+    split: train
+
+  - name: akylai_negative          # 2569 single-word cuts (0.3-2.5 s) that sound like Akylai: 'Акыл',
+    type: hf_parquet               # 'Ак кула', 'давай', 'Николай'; ky/ru/kk, TTS, 50 voices
+    path: data/raw/shared/akylai_negative.parquet
+    role: confusable               # its own category: 'akylai.com confusable (single word cut)'
+    split: train
+
+  - name: youtube_negatives        # 10193 real-audio clips (0.4-1.5 s) cut from 34 YouTube videos, mostly
+    type: hf_parquet               # background noise (checked by ear), no text -> plain negatives.
+    path: data/raw/shared/youtube_negatives.parquet
+    role: negative                 # NOT role noise: that pool is sampled per item, and ~8.6k one-second
+                                   # clips (zero-padded to the 1.5 s window) would swamp MUSAN's long crops
+    split: auto
+
+  - name: real_positives           # your own recordings, layout: <path>/<speaker>/*.wav
+    type: wav_dir
+    role: positive
+    path: data/raw/real/akylai
+    speaker_from: parent_dir
+    split: auto
+
+  - name: real_confusables         # people saying кулай, алтынай, ... (record_samples.py)
+    type: wav_dir
+    role: confusable
+    path: data/raw/real/confusable
+    speaker_from: parent_dir
+    split: auto
+
+  - name: real_ambient             # record_samples.py --mode ambient (rooms, TV, people talking)
+    type: wav_dir
+    role: speech
+    path: data/raw/real/ambient
+    speaker_from: parent_dir
+    split: auto
+
+  - name: false_alarms             # clips saved by runtime/mic_demo.py that were NOT "Akylai"
+    type: wav_dir
+    role: negative
+    path: data/raw/real/false_alarms
+    split: train
+
+  # Gated HF set with ~700 real positives (used in the openww experiments). Download with
+  # download_data.py --hf-repos Simonlob/Wake_word_Akylai, look at its layout, then add it
+  # here as hf_parquet (if parquet with a label column) or wav_dir entries (if wav folders).
+
+  # akylai.com voices, layout <role>/<voice>/<name>.wav (scripts/split_tts.py). Synthetic goes to
+  # train only, except the voices in test_speakers: they are held out WHOLE (positives and
+  # confusables alike) and give test material with voices the model never heard.
+  - name: synth_positives          # data/raw/synth/positive/<voice>/akylai<n>.wav
+    type: wav_dir
+    role: positive
+    path: data/raw/synth/positive
+    speaker_from: parent_dir
+    test_speakers: [emir, sezim]   # one male, one female (lowest / highest pitch of the ten voices)
+    split: train
+
+  - name: synth_confusables        # data/raw/synth/confusable/<voice>/<word><n>.wav
+    type: wav_dir
+    role: confusable
+    path: data/raw/synth/confusable
+    speaker_from: parent_dir
+    test_speakers: [emir, sezim]
+    split: train
+
+  # Colleague's set: Kyrgyz phrases spoken by 40 CLONED voices (references: 24 EN, 16 DE speakers; 8 male,
+  # 32 female). 934 positives ("Акылай" alone or with a command: "Акылай, жарыкты күйгүз") with word bounds,
+  # and 1928 label-0 clips: similar words/names, Russian look-alikes (акула, Аглая) and ordinary phrases.
+  # Synthetic -> train only, except 3 whole voices (male EN, female EN, female DE) held out for test.
+  # Exclusions: cloned_exclude.csv = 92 broken generations (silence, <150 ms), make_cloned_exclude.py;
+  # cloned_both_exclude.csv = 66 positives where BOTH the akylai.com STT and A_v2 say there is no
+  # "Акылай" (checked on 14 hand-labelled clips: 0 false hits), akylai_stt_check.py + cross check.
+  - name: cloned
+    type: hf_parquet
+    path: data/raw/shared/cloned.parquet
+    start_ms_column: wake_word_start_ms
+    end_ms_column: wake_word_end_ms
+    negative_role: confusable
+    exclude_csv: [data/meta/cloned_exclude.csv, data/meta/cloned_both_exclude.csv]
+    test_speakers: [EN_B00000_S00100, EN_vZNUnYMsme8, DE_B00000_S03132]
+    split: train
+
+  - name: akylai_tts_long          # the 10 long akylai.com recordings (27 words x3 per voice), no "Akylai"
+    type: wav_dir                  # in them: used whole as speech (cut into <=30 s pieces). The long
+    role: speech                   # positive/ recordings are NOT used. Synthetic -> train only.
+    path: data/raw/akylai_tts/confusable
+    split: train
+
+  - name: device_positives         # recordings made ON the target speaker (RK3566, 6-ch array)
+    type: wav_dir
+    role: positive
+    path: data/raw/device/akylai
+    channel: 0
+    split: test                    # hold out: this is the "real environment" check
+
+  - name: device_ambient           # hours of room audio recorded on the device, no wake word
+    type: wav_dir
+    role: speech
+    path: data/raw/device/ambient
+    channel: 0
+    split: auto
+    max_hours: 50
+
+  - name: common_voice_ky          # Mozilla Common Voice Kyrgyz (manual download)
+    type: wav_dir
+    role: speech
+    path: data/raw/common_voice_ky/clips
+    split: auto
+    max_hours: 40
+    exclude_text_containing: [акылай, akylai]   # drop CV clips whose sentence says the name
+    cv_tsv:                        # clips/ also holds ~7k clips that are not in validated.tsv
+      - data/raw/common_voice_ky/validated.tsv
+      - data/raw/common_voice_ky/other.tsv
+      - data/raw/common_voice_ky/invalidated.tsv
+
+  - name: russian_speech           # any Russian speech folder (CV ru, podcasts, ...)
+    type: wav_dir
+    role: speech
+    path: data/raw/speech_ru
+    split: auto
+    max_hours: 15
+
+  # MUSAN as three sources: one shared 40 h cap used to be eaten by the long speech files
+  # (speech 20.6 h, music 10.4 h, real noise only 2.0 h), so noise gets no cap and the rest 8 h each.
+  - name: musan_noise              # ~6 h of real noise (fans, phones, hum)
+    type: wav_dir
+    role: noise
+    path: data/raw/musan/noise
+    split: auto
+
+  - name: musan_music
+    type: wav_dir
+    role: noise
+    path: data/raw/musan/music
+    split: auto
+    max_hours: 8
+
+  - name: musan_speech             # English/other read speech, used only as background babble
+    type: wav_dir
+    role: noise
+    path: data/raw/musan/speech
+    split: auto
+    max_hours: 8
+
+  - name: esc50
+    type: wav_dir
+    role: noise
+    path: data/raw/ESC-50-master/audio
+    split: auto
+
+  # real_rirs_isotropic_noises holds 417 files: 325 room impulse responses (RVB2014 *_rir_*,
+  # RWCP *_rir_*, AIR air_*) and 92 isotropic noises (*_noise_*). Split them by name.
+  - name: rirs                     # OpenSLR 28 RIRS_NOISES, real rooms
+    type: wav_dir
+    role: rir
+    path: data/raw/RIRS_NOISES/real_rirs_isotropic_noises
+    exclude: "*noise*"
+    split: auto
+    max_items: 3000
+
+  - name: rirs_isotropic_noises    # the *_noise_* files from the same folder
+    type: wav_dir
+    role: noise
+    path: data/raw/RIRS_NOISES/real_rirs_isotropic_noises
+    pattern: "*noise*"
+    split: auto
+
+  - name: rirs_noises_pointsource  # noises shipped with RIRS_NOISES
+    type: wav_dir
+    role: noise
+    path: data/raw/RIRS_NOISES/pointsource_noises
+    split: auto
+
+  - name: rirs_simulated
+    type: wav_dir
+    role: rir
+    path: data/raw/RIRS_NOISES/simulated_rirs
+    split: auto
+    max_items: 6000
+
+  - name: device_rir               # impulse response measured on the speaker itself (if you have it)
+    type: wav_dir
+    role: rir
+    path: data/raw/device/rir
+    split: train
+
+prepare:
+  val_fraction: 0.08
+  test_fraction: 0.08
+  max_clip_sec: 30          # longer files are cut into 30 s pieces
+  tighten_word_bounds: true # refine wake_word_start/end with an energy detector
+
+# ── TRAINING ─────────────────────────────────────────────────────────────────
+model:
+  width: 4                  # BC-ResNet width multiplier: 2 = ~25k params, 4 = ~85k, 6 = ~180k
+  n_mels: 40
+  dropout: 0.1
+
+train:
+  steps: 20000
+  batch_size: 256
+  lr: 0.003
+  weight_decay: 0.001
+  warmup_frac: 0.05
+  num_workers: 6            # Windows: 4-8 is fine; set 0 to debug
+  amp: true
+  eval_every: 4000
+  seed: 1337
+  target_fa_per_hour: 0.5   # checkpoint selection: best recall at this false-alarm rate
+  pos_label_smoothing: 0.0   # was 0.05: capped positive scores at ~0.96, no room above the hottest negatives
+  init_from: null           # path to a checkpoint to fine-tune (used after hard-negative mining)
+
+# What each training example is drawn from (relative weights, normalised).
+sampling:
+  positive: 0.33
+  negative: 0.10            # short non-wake clips from the dataset
+  confusable: 0.12          # similar words (кулай, алтынай, ...)
+  truncated: 0.12           # PIECES of "Akylai" (onset "акы" / suffix "лай") -> label 0
+  speech: 0.18              # random crops of ordinary speech
+  noise: 0.08
+  silence: 0.02
+  mined: 0.05               # false alarms collected by mine_hard_negatives.py (0 if none yet)
+
+# Per-category loss weight (raise confusable/mined if they still fire)
+loss_weight:
+  positive: 1.0
+  negative: 1.0
+  confusable: 2.0
+  truncated: 1.5
+  speech: 1.0
+  noise: 1.0
+  silence: 1.0
+  mined: 2.0
+
+augment:
+  speed: [0.88, 1.12]           # tempo+pitch perturbation of positives / confusables
+  p_speed: 0.5
+  p_context_speech: 0.3         # glue other speech before/after "Akylai" ("Акылай, айтчы ...")
+  truncated_onset_keep: [0.2, 0.5]   # fraction of the word kept for onset pieces
+  truncated_suffix_keep: [0.25, 0.55]
+  p_background: 0.75            # mix speech/noise behind the target
+  snr_db: [-2, 25]
+  p_second_background: 0.15
+  p_rir: 0.5                    # room reverb (synthetic RIRs are used if no RIR pool exists)
+  p_eq: 0.5                     # mic / speaker colouring (low-pass, high-pass, mid bump)
+  eq_lowpass_hz: [3000, 7500]
+  eq_highpass_hz: [40, 300]
+  eq_peak_hz: [1500, 3800]
+  eq_peak_db: [-4, 9]
+  level_dbfs: [-48, -12]        # final RMS level range (covers far / quiet speakers)
+  p_clip: 0.03                  # overdriven cheap mic
+  p_floor_noise: 0.3            # mic self-noise
+  specaug_time_masks: 2
+  specaug_time_width: 8
+  specaug_freq_masks: 2
+  specaug_freq_width: 5
+
+# ── DETECTION / EVALUATION ───────────────────────────────────────────────────
+detect:
+  min_consecutive: 2        # frames above threshold needed to fire (2 x 80 ms)
+  refractory_sec: 2.0       # ignore re-triggers right after a detection
+
+eval:
+  fa_targets: [0.1, 0.5, 1.0, 2.0]
+  snr_conditions: [clean, 15, 5, 0]
+  session_context_sec: 4.0
+  max_negative_hours: 20
