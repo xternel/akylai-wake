@@ -8,7 +8,7 @@
 
 Запуск:
     python scripts/make_cloned_exclude.py
-Результат: data/meta/cloned_exclude.csv (читает prepare_data.py, ключ exclude_csv).
+Результат: configs/exclusions/cloned_exclude.csv (читает prepare_data.py, ключ exclude_csv).
 """
 import csv
 import hashlib
@@ -23,7 +23,7 @@ import soundfile as sf
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "data" / "raw" / "shared" / "cloned.parquet"
-OUT_CSV = ROOT / "data" / "meta" / "cloned_exclude.csv"
+OUT_CSV = ROOT / "configs" / "exclusions" / "cloned_exclude.csv"
 
 MIN_RMS_DB = -50.0
 MIN_DUR_MS = 150  # слово или фраза короче 150 мс не бывает

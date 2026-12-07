@@ -1,0 +1,22 @@
+{
+ "model": "akylai.onnx",
+ "sample_rate": 16000,
+ "window_samples": 24000,
+ "hop_samples": 1280,
+ "threshold": 0.9379487179487178,
+ "threshold_source": "reports/A_v3_val/results.json @ 0.5 FA/h",
+ "min_consecutive": 2,
+ "refractory_sec": 2.0,
+ "trained_steps": 20000,
+ "val": {
+  "thr_at_target": 0.8174358974358974,
+  "fa_at_target": 0.0,
+  "recall_clean": 0.9983333333333333,
+  "recall_10": 0.9966666666666667,
+  "recall_0": 0.9583333333333334,
+  "recall_mean": 0.9844444444444446,
+  "confusable_trigger_0.5": 0.005671077504725898,
+  "confusable_trigger_target": 0.003780718336483932,
+  "step": 20000
+ }
+}

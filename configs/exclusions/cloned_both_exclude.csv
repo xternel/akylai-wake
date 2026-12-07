@@ -1,0 +1,67 @@
+file,row,label,speaker,stt_text,model_score,reasons
+cloned.parquet,71,1,EN_B00000_S00040,Иалая.,0.4046,stt_no_akylai+model_low
+cloned.parquet,395,1,EN_B00000_S00110,Aa.,0.1052,stt_no_akylai+model_low
+cloned.parquet,463,1,EN_B00000_S00120,А.,0.0064,stt_no_akylai+model_low
+cloned.parquet,530,1,EN_B00000_S00130,акыл эй,0.1108,stt_no_akylai+model_low
+cloned.parquet,544,1,EN_B00000_S00130,ай включи музук,0.0008,stt_no_akylai+model_low
+cloned.parquet,669,1,DE_0W86izfY1ao,ылай жарыкты күйгүз,0.0132,stt_no_akylai+model_low
+cloned.parquet,808,1,DE_BGO8zrrrsjo,iq tardi aytchi,0.0038,stt_no_akylai+model_low
+cloned.parquet,862,1,DE_T9JAO1fYHjo,aa,0.0040,stt_no_akylai+model_low
+cloned.parquet,863,1,DE_T9JAO1fYHjo,аqay са qanha,0.0535,stt_no_akylai+model_low
+cloned.parquet,864,1,DE_T9JAO1fYHjo,a a ra ana,0.0110,stt_no_akylai+model_low
+cloned.parquet,875,1,DE_T9JAO1fYHjo,"Mina, Aqlay.",0.0781,stt_no_akylai+model_low
+cloned.parquet,934,1,DE_TA4RCsAkEc0,аl aу rай қаndаy,0.0210,stt_no_akylai+model_low
+cloned.parquet,942,1,DE_TA4RCsAkEc0,салама қалайық,0.0202,stt_no_akylai+model_low
+cloned.parquet,994,1,DE_TBBQ99S4T9g,қлайба райы қандай,0.4792,stt_no_akylai+model_low
+cloned.parquet,1058,1,DE_TBBQ99S4T9g,,0.0281,stt_no_akylai+model_low
+cloned.parquet,1072,1,DE_TBBQ99S4T9g,,0.0347,stt_no_akylai+model_low
+cloned.parquet,1077,1,DE_TChNXqwIdTU,Ali.,0.0779,stt_no_akylai+model_low
+cloned.parquet,1155,1,DE_TChNXqwIdTU,A a qilay.,0.2187,stt_no_akylai+model_low
+cloned.parquet,1230,1,EN_vR1qObzkc3M,яа,0.0676,stt_no_akylai+model_low
+cloned.parquet,1294,1,EN_vRY3ECn0wcY,А-а.,0.3500,stt_no_akylai+model_low
+cloned.parquet,1310,1,EN_vRY3ECn0wcY,А.,0.0014,stt_no_akylai+model_low
+cloned.parquet,1311,1,EN_vRY3ECn0wcY,аколай включи музыкл,0.2839,stt_no_akylai+model_low
+cloned.parquet,1432,1,EN_vTYh7KgLzYU,q,0.0064,stt_no_akylai+model_low
+cloned.parquet,1446,1,EN_vUKT2PfaweI,Ала.,0.0762,stt_no_akylai+model_low
+cloned.parquet,1457,1,EN_vUKT2PfaweI,e,0.0022,stt_no_akylai+model_low
+cloned.parquet,1580,1,EN_vVJzzslpfvY,a,0.0439,stt_no_akylai+model_low
+cloned.parquet,1734,1,EN_vZNUnYMsme8,A.,0.4212,stt_no_akylai+model_low
+cloned.parquet,1751,1,EN_vbAORgCqUey,"Ал, аа.",0.0563,stt_no_akylai+model_low
+cloned.parquet,1752,1,EN_vbAORgCqUey,авключи музыку,0.0008,stt_no_akylai+model_low
+cloned.parquet,1949,1,DE_B00000_S00172,ey aqыlаy,0.3042,stt_no_akylai+model_low
+cloned.parquet,1950,1,DE_B00000_S00172,салам агылай,0.4742,stt_no_akylai+model_low
+cloned.parquet,1952,1,DE_B00000_S00172,o'y aqlay,0.1921,stt_no_akylai+model_low
+cloned.parquet,2068,1,DE_B00000_S00192,аыла,0.0028,stt_no_akylai+model_low
+cloned.parquet,2087,1,DE_B00000_S01762,акылая угуп жатасыңбы,0.0022,stt_no_akylai+model_low
+cloned.parquet,2172,1,DE_B00000_S01782,ahlay,0.1340,stt_no_akylai+model_low
+cloned.parquet,2254,1,DE_B00000_S01942,,0.0021,stt_no_akylai+model_low
+cloned.parquet,2303,1,DE_B00000_S01942,Ай.,0.0054,stt_no_akylai+model_low
+cloned.parquet,2317,1,DE_B00000_S01942,привет аклая,0.0025,stt_no_akylai+model_low
+cloned.parquet,2387,1,DE_B00000_S03132,Ey alай.,0.1070,stt_no_akylai+model_low
+cloned.parquet,2393,1,DE_B00000_S03132,"Привет, аа!",0.4105,stt_no_akylai+model_low
+cloned.parquet,2395,1,EN_B00000_S00213,,0.0109,stt_no_akylai+model_low
+cloned.parquet,2456,1,EN_B00000_S00213,,0.0837,stt_no_akylai+model_low
+cloned.parquet,2457,1,EN_B00000_S00213,A.,0.0030,stt_no_akylai+model_low
+cloned.parquet,2467,1,EN_B00000_S00213,,0.1986,stt_no_akylai+model_low
+cloned.parquet,2468,1,EN_B00000_S00213,,0.0193,stt_no_akylai+model_low
+cloned.parquet,2487,1,EN_B00000_S01053,Aqillay. Включи музыку.,0.4505,stt_no_akylai+model_low
+cloned.parquet,2536,1,EN_B00000_S01173,Екалай.,0.0215,stt_no_akylai+model_low
+cloned.parquet,2537,1,EN_B00000_S01173,"Акылэй, угуп жатасыңбы?",0.0476,stt_no_akylai+model_low
+cloned.parquet,2540,1,EN_B00000_S01173,Алай. музыкавойчу,0.2444,stt_no_akylai+model_low
+cloned.parquet,2544,1,EN_B00000_S01173,Акылы эртең мени ойгот.,0.0869,stt_no_akylai+model_low
+cloned.parquet,2549,1,EN_B00000_S01173,"Ой, акылыйм.",0.0215,stt_no_akylai+model_low
+cloned.parquet,2602,1,EN_B00000_S01173,"Акул ай, саат канча?",0.1305,stt_no_akylai+model_low
+cloned.parquet,2609,1,EN_B00000_S01173,Такалай жаңылыктарды айтчы.,0.0076,stt_no_akylai+model_low
+cloned.parquet,2610,1,EN_B00000_S01173,Қалай?,0.0228,stt_no_akylai+model_low
+cloned.parquet,2613,1,EN_B00000_S01173,Еқалай.,0.0033,stt_no_akylai+model_low
+cloned.parquet,2683,1,EN_B00000_S01473,агылай агылай,0.2738,stt_no_akylai+model_low
+cloned.parquet,2687,1,EN_B00000_S01473,агылай Токтот.,0.3583,stt_no_akylai+model_low
+cloned.parquet,2696,1,EN_B00000_S02093,,0.0026,stt_no_akylai+model_low
+cloned.parquet,2697,1,EN_B00000_S02093,,0.0020,stt_no_akylai+model_low
+cloned.parquet,2706,1,EN_B00000_S02093,акольо вреи,0.0318,stt_no_akylai+model_low
+cloned.parquet,2760,1,EN_B00000_S02093,Акыл. аяба ая кандай,0.0351,stt_no_akylai+model_low
+cloned.parquet,2773,1,EN_B00000_S02093,e,0.4670,stt_no_akylai+model_low
+cloned.parquet,2776,1,EN_B00000_S02723,olaadi o,0.0492,stt_no_akylai+model_low
+cloned.parquet,2777,1,EN_B00000_S02723,aa yo'lai,0.0102,stt_no_akylai+model_low
+cloned.parquet,2786,1,EN_B00000_S02723,salаm oqilay,0.3899,stt_no_akylai+model_low
+cloned.parquet,2790,1,EN_B00000_S02723,"Ака, сколько времени?",0.1768,stt_no_akylai+model_low

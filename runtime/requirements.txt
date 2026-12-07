@@ -1,0 +1,3 @@
+numpy
+onnxruntime
+# sounddevice  (only for mic_demo.py)

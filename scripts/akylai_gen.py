@@ -1,24 +1,21 @@
-"""Генерация синтетики через API akylai.com (docs/akylai_api.md): одна фраза x20 в одном запросе, нарезка по паузам.
+"""Позитивы «Акылай» встроенными ky-голосами akylai.com (docs/akylai_api.md): ОДИН клип на запрос, без нарезки.
 
-Запрос = фраза, повторённая 20 раз через точку («Акылай. Акылай. ...»). Движок может повторить её больше или
-меньше, поэтому число кусков НЕ проверяется: режем по паузам и оставляем куски с длиной речи в пределах ±30% медианы.
-На голос: 4 запроса позитивов («Акылай.», «Акылай!», «Акылай?», «Эй, Акылай.») и 9 слов из WORDS по кругу
-(голос с номером i берёт слова 9*i … 9*i+8 по модулю длины списка). Ставим emir и sezim первыми.
+На голос 4 запроса: «Акылай.», «Акылай!», «Акылай?», «Эй, Акылай.». Порядок голосов: emir, sezim (их в config
+отправляют целиком в test), дальше по алфавиту. Каждый запрос стоит минуту TTS (округление вверх), поэтому
+67 голосов x 4 = 268 минут; держим запас (--reserve).
 
     data/raw/synth/positive/<голос>/akylai_<n>.wav
-    data/raw/synth/confusable/<голос>/<слово>_<n>.wav
-Готовые запросы пропускаются (data/raw/synth/requests_done.jsonl), нужно держать запас минут (--reserve).
-Ключ берётся только из .env (AKYLAI_API_KEY): не печатается и никуда не пишется.
-Минуты TTS считаются целыми на запрос (округление вверх), поэтому длинный запрос x20 стоит одну минуту.
+Готовые запросы пропускаются (data/raw/synth/requests_done_single.jsonl). Ключ берётся только из .env
+(AKYLAI_API_KEY): не печатается и никуда не пишется.
 
-    python scripts/akylai_gen.py --estimate                 # голоса и расчёт, TTS не вызывается
-    python scripts/akylai_gen.py --test                     # 1 голос, 2 запроса -> data/listen_synth/ (в data/raw/synth не пишет)
-    python scripts/akylai_gen.py                            # полный прогон (после «ок»)
+    python scripts/akylai_gen.py --estimate     # голоса и расчёт, TTS не вызывается
+    python scripts/akylai_gen.py --test         # 2 голоса, 8 запросов -> data/listen_synth/gen2_* (в data/raw/synth не пишет)
+    python scripts/akylai_gen.py                # полный прогон (после «ок»; клипы из --test переиспользуются)
 """
 import argparse
-import csv
 import json
 import re
+import shutil
 import sys
 import time
 import urllib.error
@@ -33,23 +30,9 @@ import soundfile as sf
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://akylai.com/api/v1"
 USER_AGENT = "akylai-wake-gen/1.0"  # без него Cloudflare отвечает 403 (error 1010) на стандартный urllib
-REPEATS = 20
-POSITIVE_UNITS = ["Акылай.", "Акылай!", "Акылай?", "Эй, Акылай."]
-WORDS = ["Ака", "Атай", "Алай", "Акай", "Аглая", "Кулай", "Кандай", "Андай", "Мындай", "Ушундай", "Ылай", "Ылайык",
-         "Кылайын", "Кылалы", "Акыл", "Акылга", "Акылман", "Акылбек", "Акмарал", "Айжан", "Айгүл", "Айпери", "Айзада",
-         "Лайк", "Давай", "Покупай", "Налей", "Окей", "Алло", "Алиса", "Маруся"]
-WORDS_PER_VOICE = 9
+UNITS = ["Акылай.", "Акылай!", "Акылай?", "Эй, Акылай."]
 FIRST_VOICES = ["emir", "sezim"]
-REQUESTS_PER_VOICE = len(POSITIVE_UNITS) + WORDS_PER_VOICE
-
-# нарезка (параметры проверены на «Кулай.» x20 голосом adilet: 39 слов, разброс длин 9,5%)
-FR_MS = 5  # шаг огибающей
-GAP_MS = 30  # тишина не короче этого режет куски
-MIN_PIECE_MS = 150
-PAD_MS = 40
-TOL = 0.30  # куски вне ±30% медианы выбрасываем
-MIN_KEPT = 8  # меньше годных кусков в запросе: запрос считаем неудачным
-MIN_KEPT_SHARE = 0.6  # и если годных меньше 60% всех кусков (две группы длин: слово разрезано)
+MIN_MS, MAX_MS, MIN_RMS_DB = 250, 4000, -50.0  # быстрая проверка клипа: не обрывок, не слишком длинный, не тишина
 
 
 class Fatal(Exception):
@@ -132,7 +115,7 @@ def tts_request(base, key, voice_id, text, dest, retries):
             if status not in (200, 202):
                 print(f"    запрос отклонён: {status} {j.get('error', {}).get('code')}")
                 return None
-            for _ in range(180):
+            for _ in range(120):
                 if j.get("status") in ("succeeded", "failed"):
                     break
                 time.sleep(1)
@@ -158,82 +141,19 @@ def tts_request(base, key, voice_id, text, dest, retries):
     return None
 
 
-# ---------- нарезка ----------
-def speech_runs(x, sr):
-    n = int(sr * FR_MS / 1000)
-    m = len(x) // n
-    db = 20 * np.log10(np.maximum(np.sqrt(np.mean(x[: m * n].reshape(m, n).astype(np.float64) ** 2, axis=1)), 1e-7))
-    act = db > min(-45.0, db.max() - 25.0)
-    d = np.diff(np.concatenate([[0], act.astype(int), [0]]))
-    merged = []
-    for a, b in zip(np.flatnonzero(d == 1), np.flatnonzero(d == -1)):
-        if merged and (a - merged[-1][1]) * FR_MS < GAP_MS:
-            merged[-1][1] = b
-        else:
-            merged.append([a, b])
-    return [(a, b) for a, b in merged if (b - a) * FR_MS >= MIN_PIECE_MS], n
-
-
-def group_by_gaps(runs):
-    """Для фраз из двух слов («Эй, Акылай.»): склеиваем куски через короткие паузы (запятая), если паузы бимодальны.
-    Возвращает (куски, описание). Если двух групп нет, куски остаются отдельными словами."""
-    gaps = np.array([(runs[i + 1][0] - runs[i][1]) * FR_MS for i in range(len(runs) - 1)], float)
-    if len(gaps) < 6:
-        return runs, "мало пауз"
-    c1, c2 = np.percentile(gaps, 25), np.percentile(gaps, 75)
-    for _ in range(25):
-        short = gaps[np.abs(gaps - c1) <= np.abs(gaps - c2)]
-        long_ = gaps[np.abs(gaps - c1) > np.abs(gaps - c2)]
-        if len(short) == 0 or len(long_) == 0:
-            return runs, "паузы одного вида"
-        c1, c2 = short.mean(), long_.mean()
-    info = f"паузы: короткие ~{c1:.0f} мс ({len(short)}), длинные ~{c2:.0f} мс ({len(long_)})"
-    if c2 / max(c1, 1.0) < 1.5:
-        return runs, info + " -> не бимодальны, слова остаются отдельно"
-    t = (c1 + c2) / 2
-    out = [list(runs[0])]
-    for i in range(1, len(runs)):
-        if gaps[i - 1] < t:
-            out[-1][1] = runs[i][1]
-        else:
-            out.append(list(runs[i]))
-    return [(a, b) for a, b in out], info + f" -> склеено по порогу {t:.0f} мс"
-
-
-def cut_request(path, words_in_unit):
-    """Куски запроса. Возвращает dict: pieces [(начало, конец, речь_мс)] годные, total (все), info, ok."""
+def clip_stats(path):
     x, sr = sf.read(path, dtype="float32")
-    runs, n = speech_runs(x, sr)
-    info = ""
-    if words_in_unit > 1 and len(runs) > 1:
-        runs, info = group_by_gaps(runs)
-    if not runs:
-        return dict(x=x, sr=sr, pieces=[], total=0, info="речи нет", ok=False, median=0)
-    durs = np.array([(b - a) * FR_MS for a, b in runs], float)
-    med = float(np.median(durs))
-    pad = int(PAD_MS / FR_MS)
-    pieces = []
-    for i, (a, b) in enumerate(runs):
-        if not (1 - TOL) * med <= durs[i] <= (1 + TOL) * med:
-            continue
-        left = (a - runs[i - 1][1]) // 2 if i else a
-        right = (runs[i + 1][0] - b) // 2 if i + 1 < len(runs) else len(x) // n - b
-        pieces.append(((a - min(pad, left)) * n, (b + min(pad, right)) * n, int(durs[i])))
-    ok = len(pieces) >= MIN_KEPT and len(pieces) >= MIN_KEPT_SHARE * len(runs)
-    return dict(x=x, sr=sr, pieces=pieces, total=len(runs), info=info, ok=ok, median=med)
+    rms = 20 * np.log10(max(float(np.sqrt(np.mean(x.astype(np.float64) ** 2))), 1e-10))
+    return 1000 * len(x) / sr, rms
 
 
-def unit_text(unit):
-    return " ".join([unit] * REPEATS)
-
-
-def voice_words(idx):
-    return [WORDS[(WORDS_PER_VOICE * idx + j) % len(WORDS)] for j in range(WORDS_PER_VOICE)]
+def clip_ok(ms, rms):
+    return bool(MIN_MS <= ms <= MAX_MS and rms >= MIN_RMS_DB)  # bool(): numpy.bool_ не сериализуется в JSON
 
 
 def ordered_voices(all_voices):
     """Имена папок: имя голоса, у повторов (у семи имён в API по два голоса) к имени добавляется хвост id.
-    Порядок: emir, sezim, затем по алфавиту. idx стабилен: от него зависят слова, поэтому --skip-voices его не сдвигает."""
+    Порядок: emir, sezim, затем по алфавиту."""
     used, vs = set(), []
     for v in sorted(all_voices, key=lambda v: (v["name"].lower(), v["id"])):
         d = slug(v["name"]) or v["id"][-8:]
@@ -242,27 +162,17 @@ def ordered_voices(all_voices):
         used.add(d)
         vs.append(dict(v, dir=d))
     first = [x for k in FIRST_VOICES for x in vs if x["dir"] == k]
-    out = first + sorted((x for x in vs if x["dir"] not in FIRST_VOICES), key=lambda x: x["dir"])
-    for i, x in enumerate(out):
-        x["idx"] = i
-    return out
+    return first + sorted((x for x in vs if x["dir"] not in FIRST_VOICES), key=lambda x: x["dir"])
 
 
-def load_done(out):
-    p = out / "requests_done.jsonl"
-    if not p.exists():
-        return set()
-    return {(d["voice"], d["unit"]) for d in map(json.loads, p.read_text(encoding="utf-8").splitlines()) if d}
+def load_state(path):
+    if not path.exists():
+        return {}
+    return {(d["voice"], d["unit"]): d for d in map(json.loads, path.read_text(encoding="utf-8").splitlines()) if d}
 
 
-def save_pieces(res, folder, name_for, first_n):
-    folder.mkdir(parents=True, exist_ok=True)
-    for k, (s, e, _) in enumerate(res["pieces"]):
-        sf.write(folder / name_for(first_n + k), res["x"][s:e], res["sr"], subtype="PCM_16")
-
-
-def next_index(folder, prefix):
-    nums = [int(m.group(1)) for p in folder.glob(f"{prefix}_*.wav") if (m := re.fullmatch(rf"{re.escape(prefix)}_(\d+)\.wav", p.name))]
+def next_index(folder):
+    nums = [int(m.group(1)) for p in folder.glob("akylai_*.wav") if (m := re.fullmatch(r"akylai_(\d+)\.wav", p.name))]
     return max(nums, default=0) + 1
 
 
@@ -270,20 +180,20 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
     ap.add_argument("--estimate", action="store_true")
-    ap.add_argument("--test", action="store_true", help="1 голос, 2 запроса, результат только в data/listen_synth/")
+    ap.add_argument("--test", action="store_true", help="первые 2 голоса, результат только в data/listen_synth/")
     ap.add_argument("--skip-voices", nargs="*", default=[], help="имена голосов, которые уже использовали коллеги")
     ap.add_argument("--max-voices", type=int, default=None)
     ap.add_argument("--reserve", type=int, default=40, help="сколько минут TTS оставить нетронутыми")
     ap.add_argument("--out", default=str(ROOT / "data" / "raw" / "synth"))
     ap.add_argument("--pause", type=float, default=2.5)
     ap.add_argument("--retries", type=int, default=3)
-    ap.add_argument("--retry-flagged", action="store_true", help="повторить запросы, отмеченные как неудачные")
     ap.add_argument("--base", default=BASE)
     a = ap.parse_args()
     key, base, out = load_key(), a.base, Path(a.out)
+    listen = ROOT / "data" / "listen_synth"
 
     plan, u0 = usage(base, key)
-    left0 = u0["limit"] - u0["used"]
+    left = u0["limit"] - u0["used"]
     status, v, _ = api(base, key, "GET", "/voices?language=ky")
     if status != 200:
         raise Fatal(f"/voices ответил {status}")
@@ -292,111 +202,88 @@ def main():
     voices = [x for x in voices if x["dir"] not in skip and x["name"].lower() not in skip]
     if a.max_voices:
         voices = voices[: a.max_voices]
-    fit = max(0, (left0 - a.reserve) // REQUESTS_PER_VOICE)
-    print(f"тариф {plan}; минуты TTS: использовано {u0['used']} из {u0['limit']}, остаток {left0}, запас {a.reserve}")
-    print(f"голосов доступно {len(voices)} (первые: {[x['dir'] for x in voices[:4]]}); запросов на голос {REQUESTS_PER_VOICE} "
-          f"(по 1 минуте) -> при запасе {a.reserve} влезает голосов: {fit}")
-
+    need = len(voices) * len(UNITS)
+    print(f"тариф {plan}; минуты TTS: использовано {u0['used']} из {u0['limit']}, остаток {left}, запас {a.reserve}")
+    print(f"голосов {len(voices)} (первые: {[x['dir'] for x in voices[:4]]}) x {len(UNITS)} запроса = {need} минут; "
+          f"после прогона останется {left - need} (запас {a.reserve}: {'хватает' if left - need >= a.reserve else 'НЕ ХВАТАЕТ'})")
     if a.estimate:
         return
-    if a.test:
-        return run_test(base, key, voices[0], a, u0)
 
-    done = load_done(out)
-    manifest = out / "manifest_pieces.csv"
+    test_state_path = listen / "gen2_state.jsonl"
+    if a.test:
+        listen.mkdir(parents=True, exist_ok=True)
+        test_state = load_state(test_state_path)
+        todo = [(x, u) for x in voices[:2] for u in UNITS if (x["dir"], u) not in test_state]
+        with open(test_state_path, "a", encoding="utf-8") as sf_state:
+            for i, (voice, unit) in enumerate(todo, 1):
+                dest = listen / f"gen2_{voice['dir']}_{UNITS.index(unit) + 1}_{slug(unit)}.wav"
+                print(f"[{i}/{len(todo)}] {voice['dir']} «{unit}»", flush=True)
+                job = tts_request(base, key, voice["id"], unit, dest, a.retries)
+                if not job:
+                    continue
+                ms, rms = clip_stats(dest)
+                sf_state.write(json.dumps({"voice": voice["dir"], "unit": unit, "file": dest.name, "job": job["id"],
+                                           "ms": round(ms), "rms_db": round(rms, 1)}, ensure_ascii=False) + "\n")
+                sf_state.flush()
+                print(f"    {ms:.0f} мс, {rms:.1f} дБ {'ок' if clip_ok(ms, rms) else 'ПОДОЗРИТЕЛЬНЫЙ'}")
+                time.sleep(a.pause)
+        _, u1 = usage(base, key)
+        print(f"\nминуты TTS: было {u0['used']}, стало {u1['used']} (потрачено {u1['used'] - u0['used']}); файлы: {listen} (gen2_*)")
+        rest = (len(voices) - 2) * len(UNITS)
+        print(f"полный прогон: ещё {rest} запросов на {len(voices) - 2} голосов ≈ {rest} мин; остаток после: {u1['limit'] - u1['used'] - rest}")
+        return
+
+    test_state = load_state(test_state_path)  # клипы теста переиспользуем, чтобы не платить дважды
+    state_path = out / "requests_done_single.jsonl"
+    done = load_state(state_path)
     out.mkdir(parents=True, exist_ok=True)
-    new_manifest = not manifest.exists()
-    left = left0
-    n_saved = n_flagged = n_voices = 0
-    with open(manifest, "a", encoding="utf-8", newline="") as mf, open(out / "requests_done.jsonl", "a", encoding="utf-8") as sf_state:
-        w = csv.writer(mf)
-        if new_manifest:
-            w.writerow(["role", "voice", "voice_id", "file", "text", "job_id", "speech_ms"])
+    n_new = n_reused = n_flagged = 0
+    with open(state_path, "a", encoding="utf-8") as st:
         try:
             for voice in voices:
-                jobs = [("positive", u) for u in POSITIVE_UNITS] + [("confusable", f"{wd}.") for wd in voice_words(voice["idx"])]
-                todo = [(k, u) for k, u in jobs if (voice["dir"], u) not in done]
-                if not todo:
-                    continue
-                if left - len(todo) < a.reserve:
-                    print(f"СТОП: остаток {left} минут, голосу {voice['dir']} нужно {len(todo)}, запас {a.reserve} не сохраняется")
-                    break
-                print(f"\n== голос {voice['dir']} ({voice.get('gender')}), запросов {len(todo)} ==", flush=True)
-                for kind, unit in todo:
-                    tmp = out / "_tmp" / f"{voice['dir']}_{slug(unit)}.wav"
-                    job = tts_request(base, key, voice["id"], unit_text(unit), tmp, a.retries)
-                    if not job:
-                        print(f"    «{unit}»: запрос не удался")
+                folder = out / "positive" / voice["dir"]
+                for unit in UNITS:
+                    if (voice["dir"], unit) in done:
                         continue
-                    left -= max(1, -(-job["result"].get("durationMs", 0) // 60000))
-                    res = cut_request(tmp, len(unit.rstrip('.!?').split()))
-                    folder = out / kind / voice["dir"]
-                    word = unit.rstrip(".!?")
-                    prefix = "akylai" if kind == "positive" else word
-                    n0 = next_index(folder, prefix) if res["ok"] else 0
-                    if res["ok"]:
-                        save_pieces(res, folder, lambda n, p=prefix: f"{p}_{n}.wav", n0)
-                        for k, (s_, e_, ms) in enumerate(res["pieces"]):
-                            w.writerow([kind, voice["dir"], voice["id"], f"{prefix}_{n0 + k}.wav", unit, job["id"], ms])
-                        n_saved += len(res["pieces"])
+                    tr = test_state.get((voice["dir"], unit))
+                    if tr and (listen / tr["file"]).exists():  # из теста: просто копируем
+                        n = next_index(folder)
+                        folder.mkdir(parents=True, exist_ok=True)
+                        shutil.copy(listen / tr["file"], folder / f"akylai_{n}.wav")
+                        rec = {"voice": voice["dir"], "unit": unit, "file": f"akylai_{n}.wav", "job": tr["job"], "ms": tr["ms"],
+                               "rms_db": tr["rms_db"], "saved": True, "from": "test"}
+                        st.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                        st.flush()
+                        n_reused += 1
+                        continue
+                    if left - 1 < a.reserve:
+                        raise Fatal(f"остаток {left} минут: запас {a.reserve} не сохраняется")
+                    tmp = out / "_tmp" / f"{voice['dir']}_{slug(unit)}.wav"
+                    print(f"{voice['dir']} «{unit}»", flush=True)
+                    job = tts_request(base, key, voice["id"], unit, tmp, a.retries)
+                    if not job:
+                        continue
+                    left -= 1
+                    ms, rms = clip_stats(tmp)
+                    ok = clip_ok(ms, rms)
+                    n = next_index(folder)
+                    if ok:
+                        folder.mkdir(parents=True, exist_ok=True)
+                        shutil.move(tmp, folder / f"akylai_{n}.wav")
+                        n_new += 1
                     else:
                         n_flagged += 1
-                    sf_state.write(json.dumps({"voice": voice["dir"], "kind": kind, "unit": unit, "job": job["id"],
-                                               "runs": res["total"], "kept": len(res["pieces"]), "saved": res["ok"],
-                                               "median_ms": res["median"], "info": res["info"]}, ensure_ascii=False) + "\n")
-                    mf.flush()
-                    sf_state.flush()
+                        print(f"    не сохранён: {ms:.0f} мс, {rms:.1f} дБ")
                     tmp.unlink(missing_ok=True)
-                    print(f"    «{unit}»: кусков {res['total']}, годных {len(res['pieces'])}, медиана {res['median']:.0f} мс"
-                          f"{'' if res['ok'] else '  НЕ СОХРАНЕНО (мало годных или две группы длин)'}", flush=True)
+                    st.write(json.dumps({"voice": voice["dir"], "unit": unit, "file": f"akylai_{n}.wav" if ok else "", "job": job["id"],
+                                         "ms": round(ms), "rms_db": round(rms, 1), "saved": ok}, ensure_ascii=False) + "\n")
+                    st.flush()
                     time.sleep(a.pause)
-                n_voices += 1
-                _, u = usage(base, key)  # сверяем остаток по факту раз в голос
-                left = u["limit"] - u["used"]
         except Fatal as e:
             print(f"\nОСТАНОВЛЕНО: {e}")
     _, u1 = usage(base, key)
-    print(f"\nголосов обработано {n_voices}; сохранено кусков {n_saved}; неудачных запросов {n_flagged}; "
+    print(f"\nновых клипов {n_new}, из теста {n_reused}, не сохранено {n_flagged}; "
           f"минуты TTS: было {u0['used']}, стало {u1['used']} (остаток {u1['limit'] - u1['used']})")
-
-
-def run_test(base, key, voice, a, u0):
-    """Два запроса: «Эй, Акылай.» (самая трудная фраза) и первое слово голоса; результат только в data/listen_synth/."""
-    out = ROOT / "data" / "listen_synth"
-    out.mkdir(parents=True, exist_ok=True)
-    for old in out.glob("gen_*.wav"):
-        old.unlink()
-    cases = [("positive", "Эй, Акылай."), ("confusable", f"{voice_words(voice['idx'])[0]}.")]
-    print(f"\nтест: голос {voice['dir']} ({voice.get('gender')}), запросы: {[u for _, u in cases]}\n")
-    for kind, unit in cases:
-        full = out / f"gen_{voice['dir']}_{kind}_{slug(unit)}_FULL.wav"
-        job = tts_request(base, key, voice["id"], unit_text(unit), full, a.retries)
-        if not job:
-            print(f"«{unit}»: запрос не удался")
-            continue
-        words = len(unit.rstrip(".!?").split())
-        res = cut_request(full, words)
-        n_req = REPEATS
-        print(f"«{unit}» x{n_req}: аудио {job['result'].get('durationMs', 0) / 1000:.1f} с; кусков по паузам {res['total']} "
-              f"(просили {n_req}, множитель {res['total'] / n_req:.2f}); годных ±30% {len(res['pieces'])}; медиана {res['median']:.0f} мс; "
-              f"{'ГОДНЫЙ запрос' if res['ok'] else 'НЕГОДНЫЙ'}")
-        if res["info"]:
-            print(f"   {res['info']}")
-        if res["pieces"]:
-            durs = [p[2] for p in res["pieces"]]
-            print(f"   длины годных кусков, мс: мин {min(durs)}, макс {max(durs)}")
-            for k, i in enumerate(np.linspace(0, len(res["pieces"]) - 1, min(5, len(res["pieces"]))).round().astype(int)):
-                s, e, ms = res["pieces"][i]
-                sf.write(out / f"gen_{voice['dir']}_{kind}_{slug(unit)}_{k + 1}of5_{ms}ms.wav", res["x"][s:e], res["sr"], subtype="PCM_16")
-        time.sleep(a.pause)
-    _, u1 = usage(base, key)
-    spent = u1["used"] - u0["used"]
-    left = u1["limit"] - u1["used"]
-    per = max(spent, 1) / len(cases)
-    fit = int((left - a.reserve) // (REQUESTS_PER_VOICE * per))
-    print(f"\nминуты TTS: потрачено на тест {spent}, остаток {left}; цена запроса {per:.2f} мин")
-    print(f"при запасе {a.reserve} мин и {REQUESTS_PER_VOICE} запросах на голос влезает голосов: {fit}")
-    print(f"файлы для прослушивания: {out} (префикс gen_)")
 
 
 if __name__ == "__main__":

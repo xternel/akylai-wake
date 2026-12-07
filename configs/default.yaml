@@ -37,18 +37,18 @@ sources:
     start_ms_column: wake_word_start_ms
     end_ms_column: wake_word_end_ms
     negative_role: confusable      # ~83% of its negatives are live near-words (Асылай, Алтынай, Акай)
-    exclude_csv: data/meta/v2_bad.csv   # 115 junk clips: VAD failed, <300 ms, <-60 dB, exact duplicates
+    exclude_csv: configs/exclusions/v2_bad.csv   # 122 clips: VAD failed, <300 ms, <-60 dB, duplicates, 7 mislabeled "Akylai"
     half_if_orig_sr: 16000         # the 16 kHz tail (= Simonlob 2024): half of it to train, half to test
     split: auto
 
   # Simonlob/Wake_word_Akylai (private HF set, 2024). Its negatives and 579 of its positives are the
   # 16 kHz tail of akylai_v2 (same md5), so only the 143 NEW positives are taken (everything else is in
-  # data/meta/simonlob_exclude.csv, built by scripts/make_simonlob_exclude.py). The table has no word
+  # configs/exclusions/simonlob_exclude.csv, built by scripts/make_simonlob_exclude.py). The table has no word
   # bounds: the loader finds them by energy. Same source as the tail -> half to train, half to test.
   - name: simonlob_new
     type: hf_parquet
     path: data/raw/hf/simonlob_2024
-    exclude_csv: data/meta/simonlob_exclude.csv
+    exclude_csv: configs/exclusions/simonlob_exclude.csv
     split: half
 
   # Negatives from colleagues, one parquet file each (path may be a file). All are 16 kHz already,
@@ -65,12 +65,16 @@ sources:
     type: hf_parquet               # 30 words x up to 67 voices, TTS
     path: data/raw/shared/tts_hard_negatives.parquet
     role: confusable
+    speaker_column: voice_id       # this file names the voice in voice_id (other files: speaker_id)
+    test_speakers: [sys-emir-ky, catalog-smp_9e7f1c05d6e5484d89ad0634efb444d3]   # emir, sezim: whole voices to test
     split: train
 
   - name: akylai_negative          # 2569 single-word cuts (0.3-2.5 s) that sound like Akylai: 'Акыл',
     type: hf_parquet               # 'Ак кула', 'давай', 'Николай'; ky/ru/kk, TTS, 50 voices
     path: data/raw/shared/akylai_negative.parquet
     role: confusable               # its own category: 'akylai.com confusable (single word cut)'
+    speaker_column: voice_id
+    test_speakers: [sys-emir-ky, catalog-smp_9e7f1c05d6e5484d89ad0634efb444d3]   # emir, sezim: 76 sezim clips to test
     split: train
 
   - name: youtube_negatives        # 10193 real-audio clips (0.4-1.5 s) cut from 34 YouTube videos, mostly
@@ -120,6 +124,7 @@ sources:
     path: data/raw/synth/positive
     speaker_from: parent_dir
     test_speakers: [emir, sezim]   # one male, one female (lowest / highest pitch of the ten voices)
+    exclude_csv: configs/exclusions/synth_both_exclude.csv   # STT and A_v3 both say "no Akylai" (0 of 270 so far)
     split: train
 
   - name: synth_confusables        # data/raw/synth/confusable/<voice>/<word><n>.wav
@@ -136,14 +141,14 @@ sources:
   # Synthetic -> train only, except 3 whole voices (male EN, female EN, female DE) held out for test.
   # Exclusions: cloned_exclude.csv = 92 broken generations (silence, <150 ms), make_cloned_exclude.py;
   # cloned_both_exclude.csv = 66 positives where BOTH the akylai.com STT and A_v2 say there is no
-  # "Акылай" (checked on 14 hand-labelled clips: 0 false hits), akylai_stt_check.py + cross check.
+  # "Акылай" (checked on 14 hand-labelled clips: 0 false hits), akylai_stt_check.py clones + make_cloned_both_exclude.py.
   - name: cloned
     type: hf_parquet
     path: data/raw/shared/cloned.parquet
     start_ms_column: wake_word_start_ms
     end_ms_column: wake_word_end_ms
     negative_role: confusable
-    exclude_csv: [data/meta/cloned_exclude.csv, data/meta/cloned_both_exclude.csv]
+    exclude_csv: [configs/exclusions/cloned_exclude.csv, configs/exclusions/cloned_both_exclude.csv]
     test_speakers: [EN_B00000_S00100, EN_vZNUnYMsme8, DE_B00000_S03132]
     split: train
 
@@ -151,9 +156,10 @@ sources:
     type: wav_dir                  # in them: used whole as speech (cut into <=30 s pieces). The long
     role: speech                   # positive/ recordings are NOT used. Synthetic -> train only.
     path: data/raw/akylai_tts/confusable
+    exclude: ["*emir*", "*sezim*"]  # test voices must not be heard in training
     split: train
 
-  - name: device_positives         # recordings made ON the target speaker (RK3566, 6-ch array)
+  - name: device_positives         # recordings made ON the target device (NXP i.MX 8M Plus)
     type: wav_dir
     role: positive
     path: data/raw/device/akylai

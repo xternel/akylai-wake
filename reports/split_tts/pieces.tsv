@@ -1,0 +1,583 @@
+role	voice	idx	start_s	end_s	dur_ms	flag
+confusable	adilet	1	0.06	0.89	835	
+confusable	adilet	2	1.46	2.17	715	
+confusable	adilet	3	2.46	3.35	885	
+confusable	adilet	4	3.75	4.63	875	
+confusable	adilet	5	4.78	5.66	875	
+confusable	adilet	6	5.98	7.03	1045	
+confusable	adilet	7	7.42	8.22	800	
+confusable	adilet	8	8.56	9.75	1185	
+confusable	adilet	9	10.11	11.19	1075	
+confusable	adilet	10	11.63	12.36	725	
+confusable	adilet	11	12.62	13.36	745	
+confusable	adilet	12	13.80	14.88	1075	
+confusable	adilet	13	15.08	16.06	980	
+confusable	adilet	14	16.43	17.42	995	
+confusable	adilet	15	17.77	18.67	900	
+confusable	adilet	16	18.91	19.66	750	
+confusable	adilet	17	19.91	20.96	1055	
+confusable	adilet	18	21.38	22.42	1040	
+confusable	adilet	19	22.78	23.57	785	
+confusable	adilet	20	23.93	24.91	980	
+confusable	adilet	21	24.97	25.94	970	
+confusable	adilet	22	26.05	28.45	2395	long
+confusable	adilet	23	28.59	31.00	2405	long
+confusable	adilet	24	31.13	31.67	540	
+confusable	adilet	25	31.82	32.59	775	
+confusable	adilet	26	32.67	34.48	1815	long
+confusable	adilet	27	34.61	35.48	875	
+confusable	adilet	28	35.59	36.56	980	
+confusable	adilet	29	36.67	39.02	2340	long
+confusable	adilet	30	39.09	39.89	800	
+confusable	adilet	31	40.01	40.52	510	
+confusable	adilet	32	41.09	41.55	465	
+confusable	adilet	33	41.66	42.28	625	
+confusable	adilet	34	42.37	42.94	570	
+confusable	adilet	35	43.09	43.66	570	
+confusable	adilet	36	43.72	45.03	1315	long
+confusable	adilet	37	45.10	45.89	785	
+confusable	adilet	38	45.97	47.95	1975	long
+confusable	adilet	39	48.07	48.74	675	
+confusable	adilet	40	48.84	49.57	735	
+confusable	adilet	41	49.63	50.88	1250	
+confusable	adilet	42	51.00	51.56	560	
+confusable	adilet	43	51.72	52.91	1185	
+confusable	adilet	44	53.05	54.41	1370	long
+confusable	adilet	45	54.55	55.30	750	
+confusable	adilet	46	55.44	56.20	770	
+confusable	adilet	47	56.32	57.03	710	
+confusable	adilet	48	57.24	57.96	715	
+confusable	adilet	49	58.34	60.09	1750	long
+confusable	adilet	50	60.15	63.16	3015	long
+confusable	aibek	1	0.07	0.67	600	
+confusable	aibek	2	0.85	1.32	470	
+confusable	aibek	3	2.31	2.90	580	
+confusable	aibek	4	3.10	3.69	595	
+confusable	aibek	5	4.15	4.75	605	
+confusable	aibek	6	4.91	5.75	840	
+confusable	aibek	7	6.51	7.00	490	
+confusable	aibek	8	7.30	7.92	610	
+confusable	aibek	9	8.72	9.36	630	
+confusable	aibek	10	9.57	10.16	595	
+confusable	aibek	11	10.62	11.18	550	
+confusable	aibek	12	11.40	12.07	675	
+confusable	aibek	13	12.29	13.02	725	
+confusable	aibek	14	13.49	14.04	545	
+confusable	aibek	15	14.20	14.70	495	
+confusable	aibek	16	14.95	16.47	1525	long
+confusable	aibek	17	16.77	17.84	1060	long
+confusable	aibek	18	18.32	18.97	655	
+confusable	aibek	19	19.75	20.95	1200	long
+confusable	aibek	20	21.37	22.18	805	
+confusable	aibek	21	22.26	23.43	1170	long
+confusable	aibek	22	23.87	24.52	645	
+confusable	aibek	23	25.00	26.16	1170	long
+confusable	aibek	24	26.50	27.12	620	
+confusable	aibek	25	27.43	28.02	590	
+confusable	aibek	26	28.61	29.20	590	
+confusable	aibek	27	30.03	30.50	465	
+confusable	aibek	28	31.34	31.87	525	
+confusable	aibek	29	34.73	36.60	1880	long
+confusable	aibek	30	36.66	40.13	3465	long
+confusable	aibek	31	40.94	41.49	550	
+confusable	aibek	32	42.28	42.70	410	
+confusable	aibek	33	44.59	45.88	1285	long
+confusable	aibek	34	46.20	46.84	640	
+confusable	aibek	35	47.17	47.78	615	
+confusable	aibek	36	48.33	49.15	820	
+confusable	aibek	37	49.90	50.53	635	
+confusable	aibek	38	50.99	51.51	515	
+confusable	aibek	39	52.30	52.84	530	
+confusable	aibek	40	53.26	53.74	480	
+confusable	aibek	41	54.32	54.90	575	
+confusable	aibek	42	55.41	56.04	635	
+confusable	ainura	1	0.06	0.90	840	
+confusable	ainura	2	1.02	3.78	2760	long
+confusable	ainura	3	3.83	4.23	400	
+confusable	ainura	4	4.53	5.11	580	
+confusable	ainura	5	5.25	5.77	520	
+confusable	ainura	6	5.96	6.59	625	
+confusable	ainura	7	6.83	7.43	605	
+confusable	ainura	8	7.62	8.24	625	
+confusable	ainura	9	8.37	9.03	665	
+confusable	ainura	10	9.18	9.77	585	
+confusable	ainura	11	9.86	10.37	510	
+confusable	ainura	12	10.47	12.10	1620	long
+confusable	ainura	13	12.52	12.96	450	
+confusable	ainura	14	13.04	13.60	560	
+confusable	ainura	15	13.71	14.18	465	
+confusable	ainura	16	14.33	19.73	5400	long
+confusable	ainura	17	20.08	20.54	455	
+confusable	ainura	18	20.63	21.12	495	
+confusable	ainura	19	21.18	21.73	540	
+confusable	ainura	20	23.55	30.62	7070	long
+confusable	ainura	21	30.85	37.56	6710	long
+confusable	ainura	22	39.59	40.19	590	
+confusable	ainura	23	41.09	42.65	1560	long
+confusable	ainura	24	42.91	43.58	675	
+confusable	ainura	25	43.66	44.38	710	
+confusable	ainura	26	45.69	46.42	740	
+confusable	asel	1	0.04	0.53	480	
+confusable	asel	2	0.67	1.08	420	
+confusable	asel	3	1.25	3.52	2265	long
+confusable	asel	4	3.68	4.07	385	
+confusable	asel	5	4.12	4.67	550	
+confusable	asel	6	4.75	5.33	580	
+confusable	asel	7	5.40	5.89	490	
+confusable	asel	8	6.04	6.51	475	
+confusable	asel	9	6.64	8.87	2225	long
+confusable	asel	10	9.04	9.83	790	
+confusable	asel	11	9.93	10.54	610	
+confusable	asel	12	10.71	11.25	535	
+confusable	asel	13	11.40	11.97	565	
+confusable	asel	14	12.15	12.78	625	
+confusable	asel	15	12.89	13.93	1035	long
+confusable	asel	16	14.06	14.62	555	
+confusable	asel	17	14.73	15.20	460	
+confusable	asel	18	15.62	16.16	540	
+confusable	asel	19	16.41	16.93	530	
+confusable	asel	20	17.16	18.68	1515	long
+confusable	asel	21	19.71	20.27	565	
+confusable	asel	22	21.02	21.59	580	
+confusable	asel	23	22.82	23.82	1010	long
+confusable	asel	24	23.91	24.52	605	
+confusable	asel	25	24.58	24.86	275	
+confusable	asel	26	25.11	25.56	450	
+confusable	asel	27	25.75	26.23	485	
+confusable	asel	28	28.86	29.29	430	
+confusable	asel	29	29.34	30.00	660	
+confusable	asel	30	30.26	30.77	505	
+confusable	asel	31	31.04	31.51	470	
+confusable	asel	32	31.76	32.28	525	
+confusable	asel	33	32.55	33.21	665	
+confusable	asel	34	33.41	34.05	630	
+confusable	asel	35	34.13	34.78	650	
+confusable	asel	36	34.88	35.42	540	
+confusable	asel	37	35.48	36.10	615	
+confusable	asel	38	36.39	37.45	1055	long
+confusable	asel	39	37.65	38.34	690	
+confusable	asel	40	38.60	39.11	510	
+confusable	asel	41	39.31	40.37	1055	long
+confusable	asel	42	40.68	41.29	610	
+confusable	asel	43	41.59	42.05	460	
+confusable	asel	44	42.31	42.91	595	
+confusable	asel	45	43.07	43.57	500	
+confusable	asel	46	43.67	43.95	280	
+confusable	asel	47	44.12	44.73	610	
+confusable	asel	48	45.03	45.66	630	
+confusable	asel	49	45.84	46.35	515	
+confusable	asel	50	46.44	47.52	1085	long
+confusable	asel	51	47.59	48.13	540	
+confusable	asel	52	48.34	48.86	515	
+confusable	asel	53	49.05	49.53	480	
+confusable	asel	54	49.84	50.98	1140	long
+confusable	emil	1	0.06	0.74	685	
+confusable	emil	2	1.40	1.94	545	
+confusable	emil	3	2.26	2.96	700	
+confusable	emil	4	3.50	5.08	1580	long
+confusable	emil	5	5.74	6.38	635	
+confusable	emil	6	7.25	8.68	1425	long
+confusable	emil	7	9.51	10.16	655	
+confusable	emil	8	10.36	11.07	715	
+confusable	emil	9	11.88	12.84	955	
+confusable	emil	10	13.48	14.27	785	
+confusable	emil	11	14.63	15.40	765	
+confusable	emil	12	15.90	16.65	750	
+confusable	emil	13	16.93	17.66	730	
+confusable	emil	14	17.95	18.75	805	
+confusable	emil	15	19.00	19.89	890	
+confusable	emil	16	20.29	20.75	465	
+confusable	emil	17	21.09	21.70	610	
+confusable	emil	18	22.42	23.79	1370	long
+confusable	emil	19	24.13	24.70	565	
+confusable	emil	20	25.10	25.61	515	
+confusable	emil	21	26.03	26.70	675	
+confusable	emil	22	27.11	27.82	720	
+confusable	emil	23	27.90	29.04	1135	long
+confusable	emil	24	29.52	30.09	560	
+confusable	emil	25	30.43	30.91	480	
+confusable	emil	26	31.18	31.66	485	
+confusable	emil	27	32.16	32.83	660	
+confusable	emil	28	32.99	33.45	455	
+confusable	emil	29	33.73	34.12	390	
+confusable	emil	30	34.36	34.84	475	
+confusable	emil	31	35.09	35.73	645	
+confusable	emil	32	35.84	36.40	555	
+confusable	emil	33	36.67	37.33	650	
+confusable	emil	34	37.48	38.13	655	
+confusable	emil	35	38.29	38.92	630	
+confusable	emil	36	39.03	40.38	1350	long
+confusable	emil	37	40.55	41.10	550	
+confusable	emil	38	41.27	41.97	695	
+confusable	emil	39	42.12	42.80	675	
+confusable	emil	40	43.07	43.50	430	
+confusable	emil	41	43.72	44.41	695	
+confusable	emil	42	44.78	45.62	830	
+confusable	emil	43	45.70	46.40	705	
+confusable	emil	44	46.52	47.16	640	
+confusable	emil	45	47.28	48.02	740	
+confusable	emil	46	48.08	50.28	2210	long
+confusable	emil	47	50.59	51.15	560	
+confusable	emil	48	51.28	52.95	1665	long
+confusable	emil	49	53.27	54.38	1115	long
+confusable	emil	50	54.88	55.43	550	
+confusable	emil	51	55.51	59.58	4070	long
+confusable	emil	52	59.72	60.76	1040	
+confusable	emil	53	61.09	61.97	880	
+confusable	emil	54	62.14	63.09	950	
+confusable	emil	55	63.26	63.91	655	
+confusable	emil	56	64.05	64.76	715	
+confusable	emil	57	64.98	65.82	840	
+confusable	emil	58	65.99	66.81	820	
+confusable	emil	59	66.94	67.88	940	
+confusable	emil	60	67.99	68.77	775	
+confusable	emil	61	68.97	70.31	1345	long
+confusable	emir	1	0.06	1.09	1035	
+confusable	emir	2	1.23	3.52	2295	long
+confusable	emir	3	3.85	4.49	640	
+confusable	emir	4	4.89	8.72	3825	long
+confusable	emir	5	8.81	9.63	820	
+confusable	emir	6	9.77	10.59	815	
+confusable	emir	7	10.88	14.51	3635	long
+confusable	emir	8	15.43	16.39	955	
+confusable	emir	9	16.71	19.61	2900	long
+confusable	emir	10	19.76	20.75	995	
+confusable	emir	11	20.96	21.77	805	
+confusable	emir	12	21.84	24.22	2385	long
+confusable	emir	13	24.32	24.94	620	
+confusable	emir	14	25.16	25.93	760	
+confusable	emir	15	26.17	26.95	780	
+confusable	emir	16	27.04	27.77	730	
+confusable	emir	17	27.90	29.84	1935	long
+confusable	emir	18	29.98	30.84	860	
+confusable	emir	19	31.07	32.01	935	
+confusable	emir	20	32.08	32.86	785	
+confusable	emir	21	32.98	33.65	675	
+confusable	emir	22	33.75	34.51	760	
+confusable	emir	23	34.62	35.38	765	
+confusable	emir	24	35.47	35.97	505	
+confusable	emir	25	37.11	37.72	610	
+confusable	emir	26	38.31	39.20	885	
+confusable	emir	27	39.85	40.35	505	
+confusable	emir	28	41.28	43.43	2145	long
+confusable	emir	29	44.10	45.09	985	
+confusable	emir	30	45.84	47.48	1645	long
+confusable	emir	31	48.22	48.77	545	
+confusable	emir	32	49.52	50.45	925	
+confusable	emir	33	51.12	52.28	1160	
+confusable	emir	34	52.65	53.27	630	
+confusable	emir	35	53.69	54.52	830	
+confusable	emir	36	54.80	55.70	890	
+confusable	emir	37	56.31	57.23	910	
+confusable	emir	38	57.43	58.31	885	
+confusable	emir	39	58.58	59.38	805	
+confusable	emir	40	59.92	60.74	815	
+confusable	emir	41	61.05	62.02	975	
+confusable	emir	42	62.30	63.25	950	
+confusable	emir	43	63.55	64.29	740	
+confusable	emir	44	64.81	66.27	1450	long
+confusable	emir	45	66.50	67.22	725	
+confusable	emir	46	67.55	68.51	960	
+confusable	emir	47	68.73	69.61	870	
+confusable	emir	48	69.75	70.88	1125	
+confusable	emir	49	71.05	71.92	870	
+confusable	kanybek	1	0.06	0.94	890	long
+confusable	kanybek	2	1.08	2.77	1685	long
+confusable	kanybek	3	2.92	4.30	1375	long
+confusable	kanybek	4	4.46	10.06	5600	long
+confusable	kanybek	5	10.29	10.77	480	
+confusable	kanybek	6	10.88	11.34	460	
+confusable	kanybek	7	11.42	12.57	1150	long
+confusable	kanybek	8	14.35	14.93	575	
+confusable	kanybek	9	15.56	16.10	540	
+confusable	kanybek	10	16.45	17.06	615	
+confusable	kanybek	11	17.33	17.94	610	
+confusable	kanybek	12	18.42	19.00	585	
+confusable	kanybek	13	19.44	19.89	445	
+confusable	kanybek	14	20.23	20.75	530	
+confusable	kanybek	15	21.09	21.61	510	
+confusable	kanybek	16	21.88	22.36	485	
+confusable	kanybek	17	22.68	23.30	620	
+confusable	kanybek	18	23.64	24.08	445	
+confusable	kanybek	19	24.37	24.90	530	
+confusable	kanybek	20	25.19	25.73	535	
+confusable	kanybek	21	25.96	26.46	495	
+confusable	kanybek	22	26.74	27.27	535	
+confusable	kanybek	23	27.59	28.23	640	
+confusable	kanybek	24	28.45	29.08	625	
+confusable	kanybek	25	29.34	30.02	680	
+confusable	kanybek	26	30.20	30.75	540	
+confusable	kanybek	27	31.00	31.49	495	
+confusable	kanybek	28	31.73	32.33	595	
+confusable	kanybek	29	32.55	33.15	590	
+confusable	kanybek	30	33.42	33.92	495	
+confusable	kanybek	31	34.09	35.97	1880	long
+confusable	kanybek	32	36.20	39.24	3045	long
+confusable	kanybek	33	39.70	42.99	3285	long
+confusable	kanybek	34	43.24	48.09	4850	long
+confusable	kanybek	35	51.80	52.55	760	
+confusable	kanybek	36	52.90	53.63	735	
+confusable	kanybek	37	53.85	54.37	515	
+confusable	kanybek	38	54.48	54.98	495	
+confusable	kanybek	39	55.31	55.90	585	
+confusable	kanybek	40	56.18	56.70	515	
+confusable	kanybek	41	56.94	57.45	505	
+confusable	kanybek	42	57.71	58.28	570	
+confusable	kanybek	43	58.51	59.14	635	
+confusable	kanybek	44	59.43	60.12	695	
+confusable	perizat	1	0.05	5.04	4990	
+confusable	perizat	2	5.34	25.17	19830	long
+confusable	perizat	3	25.59	34.10	8515	long
+confusable	perizat	4	34.27	37.85	3585	
+confusable	perizat	5	38.28	41.30	3010	
+confusable	perizat	6	41.84	42.24	410	short
+confusable	perizat	7	43.05	44.27	1220	short
+confusable	sezim	1	0.04	2.94	2905	long
+confusable	sezim	2	3.20	4.22	1020	
+confusable	sezim	3	4.55	5.82	1265	long
+confusable	sezim	4	6.08	6.84	765	
+confusable	sezim	5	6.99	7.58	595	
+confusable	sezim	6	7.68	8.11	430	
+confusable	sezim	7	8.23	8.88	650	
+confusable	sezim	8	9.16	9.94	775	
+confusable	sezim	9	10.04	10.66	615	
+confusable	sezim	10	10.74	12.14	1395	long
+confusable	sezim	11	12.20	12.94	735	
+confusable	sezim	12	13.01	13.57	565	
+confusable	sezim	13	13.71	14.22	520	
+confusable	sezim	14	14.38	15.12	750	
+confusable	sezim	15	15.29	15.80	505	
+confusable	sezim	16	16.88	17.47	590	
+confusable	sezim	17	17.55	18.36	815	
+confusable	sezim	18	18.52	21.80	3280	long
+confusable	sezim	19	22.02	23.15	1135	
+confusable	sezim	20	23.32	24.53	1205	long
+confusable	sezim	21	24.64	25.11	475	
+confusable	sezim	22	25.20	27.26	2065	long
+confusable	sezim	23	27.52	28.21	700	
+confusable	sezim	24	28.27	31.96	3700	long
+confusable	sezim	25	32.27	33.54	1275	long
+confusable	sezim	26	33.66	34.24	575	
+confusable	sezim	27	34.58	38.42	3850	long
+confusable	sezim	28	38.60	39.75	1150	
+confusable	sezim	29	40.09	41.41	1320	long
+confusable	sezim	30	42.10	43.95	1850	long
+confusable	sezim	31	44.63	45.17	540	
+confusable	sezim	32	47.28	52.42	5135	long
+confusable	tansuluu	1	0.06	1.20	1145	long
+confusable	tansuluu	2	1.26	3.44	2175	long
+confusable	tansuluu	3	3.71	4.11	395	
+confusable	tansuluu	4	4.59	5.71	1115	long
+confusable	tansuluu	5	6.23	7.28	1045	long
+confusable	tansuluu	6	7.62	8.24	615	
+confusable	tansuluu	7	8.59	9.26	670	
+confusable	tansuluu	8	9.41	10.02	600	
+confusable	tansuluu	9	10.28	10.79	505	
+confusable	tansuluu	10	11.14	11.62	485	
+confusable	tansuluu	11	12.01	12.62	610	
+confusable	tansuluu	12	12.86	13.43	570	
+confusable	tansuluu	13	13.82	14.24	415	
+confusable	tansuluu	14	14.37	14.77	400	
+confusable	tansuluu	15	15.25	15.77	520	
+confusable	tansuluu	16	16.10	16.54	440	
+confusable	tansuluu	17	16.82	22.29	5470	long
+confusable	tansuluu	18	22.70	23.07	380	
+confusable	tansuluu	19	23.15	23.93	775	
+confusable	tansuluu	20	24.46	25.70	1230	long
+confusable	tansuluu	21	25.97	26.61	645	
+confusable	tansuluu	22	27.16	28.54	1375	long
+confusable	tansuluu	23	29.00	30.48	1485	long
+confusable	tansuluu	24	30.53	31.83	1300	long
+confusable	tansuluu	25	32.21	33.32	1110	long
+confusable	tansuluu	26	33.74	34.66	910	
+confusable	tansuluu	27	34.90	35.35	455	
+confusable	tansuluu	28	35.63	36.13	500	
+confusable	tansuluu	29	36.41	36.96	545	
+confusable	tansuluu	30	37.17	37.84	675	
+confusable	tansuluu	31	37.98	38.67	695	
+confusable	tansuluu	32	38.92	39.63	705	
+confusable	tansuluu	33	39.83	40.34	510	
+confusable	tansuluu	34	40.56	41.17	610	
+confusable	tansuluu	35	41.34	41.92	580	
+confusable	tansuluu	36	42.10	42.66	560	
+confusable	tansuluu	37	42.90	43.59	695	
+confusable	tansuluu	38	43.80	44.27	470	
+confusable	tansuluu	39	44.51	44.98	475	
+confusable	tansuluu	40	45.55	46.20	655	
+confusable	tansuluu	41	46.48	47.12	635	
+confusable	tansuluu	42	47.31	47.87	560	
+confusable	tansuluu	43	48.03	48.70	675	
+confusable	tansuluu	44	49.00	49.69	690	
+confusable	tansuluu	45	49.88	50.45	580	
+confusable	tansuluu	46	50.68	51.35	675	
+confusable	tansuluu	47	51.58	52.17	600	
+confusable	tansuluu	48	52.35	52.89	535	
+confusable	tansuluu	49	53.87	54.45	575	
+confusable	tansuluu	50	56.60	60.08	3475	long
+confusable	tansuluu	51	60.24	61.44	1190	long
+confusable	tansuluu	52	61.49	62.50	1005	long
+positive	adilet	1	0.04	4.13	4090	long
+positive	adilet	2	4.31	5.04	735	
+positive	adilet	3	5.22	6.62	1400	
+positive	adilet	4	6.81	13.94	7125	long
+positive	adilet	5	14.30	17.23	2925	long
+positive	adilet	6	17.50	23.21	5715	long
+positive	adilet	7	23.29	25.57	2280	
+positive	adilet	8	25.62	27.32	1700	
+positive	adilet	9	27.38	28.73	1345	
+positive	adilet	10	29.14	31.89	2760	long
+positive	adilet	11	32.48	33.73	1250	
+positive	adilet	12	34.22	34.84	625	
+positive	adilet	13	35.35	35.90	550	short
+positive	adilet	14	35.98	36.59	605	short
+positive	aibek	1	0.06	1.11	1055	long
+positive	aibek	2	1.83	2.40	575	
+positive	aibek	3	2.92	3.52	590	
+positive	aibek	4	3.58	4.12	545	
+positive	aibek	5	4.53	5.16	635	
+positive	aibek	6	6.31	6.90	590	
+positive	aibek	7	7.84	8.45	610	
+positive	aibek	8	9.01	12.38	3375	long
+positive	ainura	1	0.05	1.12	1075	
+positive	ainura	2	1.26	1.85	590	
+positive	ainura	3	2.03	3.23	1195	
+positive	ainura	4	3.55	4.52	970	
+positive	ainura	5	4.72	5.73	1005	
+positive	ainura	6	6.38	8.19	1810	long
+positive	ainura	7	8.62	9.70	1080	
+positive	ainura	8	10.21	11.71	1495	
+positive	ainura	9	12.23	13.26	1025	
+positive	ainura	10	13.76	14.72	960	
+positive	ainura	11	15.81	17.71	1895	long
+positive	ainura	12	17.91	21.04	3130	long
+positive	ainura	13	22.23	23.77	1537	
+positive	asel	1	0.06	2.45	2395	long
+positive	asel	2	2.57	4.46	1885	long
+positive	asel	3	4.55	5.18	630	
+positive	asel	4	6.45	7.09	645	
+positive	asel	5	7.17	7.71	535	
+positive	asel	6	7.94	8.53	585	
+positive	asel	7	8.64	9.13	490	
+positive	asel	8	9.27	9.87	600	
+positive	asel	9	9.99	10.49	495	
+positive	asel	10	10.58	11.77	1190	long
+positive	asel	11	11.91	12.41	495	
+positive	asel	12	12.56	12.95	380	
+positive	asel	13	13.06	13.96	900	
+positive	asel	14	14.09	15.37	1275	long
+positive	asel	15	15.53	16.84	1310	long
+positive	asel	16	16.97	18.14	1165	long
+positive	asel	17	18.25	18.79	535	
+positive	asel	18	18.91	20.66	1745	long
+positive	asel	19	20.80	21.61	810	
+positive	asel	20	21.77	22.27	505	
+positive	asel	21	22.32	22.93	610	
+positive	emil	1	0.07	1.49	1425	
+positive	emil	2	1.79	2.57	775	
+positive	emil	3	3.32	3.85	530	
+positive	emil	4	3.96	4.68	730	
+positive	emil	5	4.74	5.45	710	
+positive	emil	6	5.80	7.05	1250	
+positive	emil	7	7.38	8.52	1130	
+positive	emil	8	8.91	11.01	2095	long
+positive	emil	9	11.26	13.99	2740	long
+positive	emil	10	14.13	15.24	1110	
+positive	emil	11	15.76	16.73	970	
+positive	emil	12	17.07	18.73	1655	long
+positive	emil	13	19.67	21.99	2320	long
+positive	emil	14	22.61	24.30	1695	long
+positive	emil	15	24.84	25.15	305	short
+positive	emil	16	25.37	25.95	575	
+positive	emil	17	29.97	31.02	1055	
+positive	emil	18	31.18	31.49	317	short
+positive	emir	1	0.07	0.58	520	
+positive	emir	2	1.69	2.66	975	
+positive	emir	3	4.33	5.45	1115	
+positive	emir	4	5.65	24.50	18850	long
+positive	emir	5	24.55	30.04	5480	long
+positive	emir	6	30.91	31.57	650	
+positive	emir	7	32.35	33.27	925	
+positive	emir	8	34.63	35.23	595	
+positive	emir	9	35.83	36.41	575	
+positive	emir	10	37.00	37.60	600	
+positive	kanybek	1	0.01	1.39	1375	
+positive	kanybek	2	1.69	2.51	825	
+positive	kanybek	3	2.57	4.03	1460	
+positive	kanybek	4	4.15	7.91	3760	long
+positive	kanybek	5	8.24	10.94	2695	long
+positive	kanybek	6	11.36	12.74	1380	
+positive	kanybek	7	13.03	13.88	855	
+positive	kanybek	8	14.07	15.90	1835	
+positive	kanybek	9	16.09	18.86	2770	long
+positive	kanybek	10	19.12	20.08	955	
+positive	kanybek	11	20.46	21.36	900	
+positive	kanybek	12	21.61	22.93	1325	
+positive	kanybek	13	23.21	24.09	870	
+positive	kanybek	14	24.38	27.91	3530	long
+positive	perizat	1	0.00	0.98	980	
+positive	perizat	2	1.89	4.64	2760	long
+positive	perizat	3	5.35	6.96	1610	long
+positive	perizat	4	7.73	8.66	930	
+positive	perizat	5	9.32	11.23	1905	long
+positive	perizat	6	12.29	13.26	965	
+positive	perizat	7	14.36	15.87	1510	long
+positive	perizat	8	16.84	18.14	1300	
+positive	perizat	9	21.88	23.01	1135	
+positive	perizat	10	23.46	24.27	810	
+positive	perizat	11	24.56	25.18	620	
+positive	perizat	12	25.61	27.04	1425	
+positive	perizat	13	27.41	28.18	780	
+positive	perizat	14	28.52	29.17	645	
+positive	perizat	15	29.48	30.27	795	
+positive	perizat	16	30.54	31.23	695	
+positive	sezim	1	0.06	0.64	580	
+positive	sezim	2	1.29	2.00	700	
+positive	sezim	3	2.49	4.20	1710	long
+positive	sezim	4	4.66	5.39	740	
+positive	sezim	5	5.82	6.93	1115	
+positive	sezim	6	7.36	8.38	1020	
+positive	sezim	7	8.77	9.79	1025	
+positive	sezim	8	10.24	11.66	1420	
+positive	sezim	9	12.12	13.19	1065	
+positive	sezim	10	13.54	14.54	1000	
+positive	sezim	11	14.94	15.91	975	
+positive	sezim	12	16.29	17.36	1070	
+positive	sezim	13	17.57	18.64	1070	
+positive	sezim	14	19.09	19.89	795	
+positive	sezim	15	20.22	21.21	990	
+positive	sezim	16	21.50	22.64	1135	
+positive	sezim	17	22.95	26.53	3580	long
+positive	sezim	18	26.89	28.32	1435	
+positive	tansuluu	1	0.05	1.24	1185	long
+positive	tansuluu	2	1.36	1.97	600	
+positive	tansuluu	3	2.27	2.56	290	
+positive	tansuluu	4	2.66	3.16	500	
+positive	tansuluu	5	3.30	3.79	485	
+positive	tansuluu	6	3.90	4.38	490	
+positive	tansuluu	7	4.58	5.09	505	
+positive	tansuluu	8	5.25	5.80	550	
+positive	tansuluu	9	5.92	6.44	525	
+positive	tansuluu	10	6.57	7.38	815	long
+positive	tansuluu	11	7.53	7.99	460	
+positive	tansuluu	12	8.08	8.55	470	
+positive	tansuluu	13	8.63	9.12	485	
+positive	tansuluu	14	9.21	9.69	480	
+positive	tansuluu	15	9.79	10.28	485	
+positive	tansuluu	16	10.43	10.96	530	
+positive	tansuluu	17	11.06	11.54	480	
+positive	tansuluu	18	11.63	12.12	485	
+positive	tansuluu	19	12.21	12.65	445	
+positive	tansuluu	20	12.74	13.21	470	
+positive	tansuluu	21	13.35	13.63	285	
+positive	tansuluu	22	13.81	14.31	500	
+positive	tansuluu	23	14.39	14.87	470	
+positive	tansuluu	24	14.93	15.40	475	
+positive	tansuluu	25	15.46	16.41	940	long
+positive	tansuluu	26	16.67	17.16	485	
+positive	tansuluu	27	17.25	17.52	270	
+positive	tansuluu	28	17.68	18.17	485	
+positive	tansuluu	29	18.27	18.75	475	
+positive	tansuluu	30	18.86	19.34	480	
+positive	tansuluu	31	19.53	20.44	910	long
+positive	tansuluu	32	20.53	25.26	4730	long
+positive	tansuluu	33	25.86	26.87	1005	long

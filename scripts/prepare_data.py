@@ -98,9 +98,24 @@ def filter_by_name(files: list[Path], src: dict) -> list[Path]:
     pat, exc = src.get("pattern"), src.get("exclude")
     if pat:
         files = [f for f in files if fnmatchcase(f.name.lower(), pat.lower())]
-    if exc:
-        files = [f for f in files if not fnmatchcase(f.name.lower(), exc.lower())]
+    if exc:  # one mask or a list of masks
+        masks = [exc] if isinstance(exc, str) else exc
+        files = [f for f in files if not any(fnmatchcase(f.name.lower(), m.lower()) for m in masks)]
     return files
+
+
+def load_path_exclusions(src: dict) -> set[str]:
+    """wav_dir: relative paths (column `path`, posix style) listed in `exclude_csv`."""
+    paths = src.get("exclude_csv") or []
+    if isinstance(paths, str):
+        paths = [paths]
+    out = set()
+    for p in paths:
+        if not Path(p).exists():
+            sys.exit(f"[{src['name']}] exclude_csv not found: {p}")
+        with open(p, encoding="utf-8", newline="") as f:
+            out |= {r["path"] for r in csv.DictReader(f)}
+    return out
 
 
 def load_exclusions(src: dict) -> set[tuple[str, int]]:
@@ -139,7 +154,7 @@ def do_hf_parquet(src: dict, wr: Writers, cfg: dict) -> Counter:
     stats = Counter()
     for fpath in files:
         pf = pq.ParquetFile(fpath)
-        cols = [c for c in [acol, lcol, scol, ecol, "vad_failed_status", "speaker", "speaker_id"]
+        cols = [c for c in [acol, lcol, scol, ecol, "vad_failed_status", "speaker", "speaker_id", src.get("speaker_column")]
                 if c and c in pf.schema_arrow.names]
         row0 = 0  # row of the batch's first clip inside this file (same numbering as explore.py)
         for bi, batch in enumerate(pf.iter_batches(columns=cols, batch_size=512)):
@@ -165,7 +180,7 @@ def do_hf_parquet(src: dict, wr: Writers, cfg: dict) -> Counter:
                     role = fixed_role
                 else:
                     role = "positive" if d[lcol][j] == pos_label else negative_role
-                spk = (d.get("speaker") or d.get("speaker_id") or [None] * batch.num_rows)[j]
+                spk = (d.get(src.get("speaker_column")) or d.get("speaker") or d.get("speaker_id") or [None] * batch.num_rows)[j]
                 key = f"{src['name']}|{spk}" if spk else f"{src['name']}|{fpath.name}|{bi}|{j}"
                 split = choose_split(key, src.get("split", "auto"),
                                      pc["val_fraction"], pc["test_fraction"])
@@ -198,6 +213,9 @@ def do_hf_parquet(src: dict, wr: Writers, cfg: dict) -> Counter:
 def do_wav_dir(src: dict, wr: Writers, cfg: dict) -> Counter:
     root = Path(src["path"])
     files = filter_by_name(list_audio(root), src)
+    bad_paths = load_path_exclusions(src)
+    if bad_paths:
+        files = [f for f in files if f.relative_to(root).as_posix() not in bad_paths]
     if not files:
         print(f"  [skip] no audio under {root}")
         return Counter()

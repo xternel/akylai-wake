@@ -240,7 +240,7 @@ def clones(key, per_batch, gap, dry):
     for m in meta:
         m["file"] = src.name
     aud = t["audio"]
-    excl = {int(r["row"]) for r in csv.DictReader(open(ROOT / "data" / "meta" / "cloned_exclude.csv", encoding="utf-8"))}
+    excl = {int(r["row"]) for r in csv.DictReader(open(ROOT / "configs" / "exclusions" / "cloned_exclude.csv", encoding="utf-8"))}
     rows = [i for i, m in enumerate(meta) if m["label"] == 1 and i not in excl]
     load = lambda r: sf.read(io.BytesIO(aud[r].as_py()["bytes"]), dtype="float32")[0]
     total = sum(meta[r]["duration_ms"] for r in rows) / 1000 + len(rows) * gap
@@ -268,7 +268,7 @@ def v2neg(key, per_batch, gap, dry, reserve):
     sys.path.insert(0, str(ROOT))
     from akylai_wake.audio import load_audio_bytes
     md = ROOT / "data" / "meta"
-    bad = {(r["file"], int(r["row"])) for r in csv.DictReader(open(md / "v2_bad.csv", encoding="utf-8"))}
+    bad = {(r["file"], int(r["row"])) for r in csv.DictReader(open(ROOT / "configs" / "exclusions" / "v2_bad.csv", encoding="utf-8"))}
     stats = [r for r in csv.DictReader(open(md / "v2_stats.csv", encoding="utf-8"))
              if r["label"] == "0" and (r["file"], int(r["row"])) not in bad]
     by_file = {}
@@ -316,10 +316,86 @@ def v2neg(key, per_batch, gap, dry, reserve):
     print("файлы: data/meta/v2neg_stt.csv (все), v2neg_stt_exclude.csv (кандидаты), v2neg_stt_review.csv (склеенные). В конфиг НЕ подключены.")
 
 
+def synth(key, per_batch, gap, dry, model_path):
+    """Новые позитивы akylai.com (data/raw/synth/positive): брак = STT не слышит «Акылай» И модель оценивает < 0.5."""
+    import csv
+
+    import torch
+    sys.path.insert(0, str(ROOT))
+    from akylai_wake.audio import load_audio
+    from akylai_wake.model import build_model
+    from akylai_wake.streaming import TorchScorer, build_sessions
+    synth_dir = ROOT / "data" / "raw" / "synth"
+    root = synth_dir / "positive"
+    _, v, _ = g.api(g.BASE, key, "GET", "/voices?language=ky")
+    voice_id = {x["dir"]: x["id"] for x in g.ordered_voices([x for x in v["voices"] if x.get("available") and x.get("type") == "system"])}
+    text = {}
+    if (synth_dir / "manifest.csv").exists():  # клипы первой, поклиповой версии скрипта
+        for r in csv.DictReader(open(synth_dir / "manifest.csv", encoding="utf-8")):
+            if r["role"] == "positive":
+                text[(r["voice"], r["file"])] = r["text"]
+    if (synth_dir / "requests_done_single.jsonl").exists():
+        for d in map(g.json.loads, (synth_dir / "requests_done_single.jsonl").read_text(encoding="utf-8").splitlines()):
+            if d.get("saved") and d.get("file"):
+                text[(d["voice"], d["file"])] = d["unit"]
+    paths = sorted(root.glob("*/akylai_*.wav"))
+    dur = [sf.info(p).duration for p in paths]
+    print(f"позитивов {len(paths)} у {len({p.parent.name for p in paths})} голосов; склейка ≈ {(sum(dur) + len(paths) * gap) / 60:.0f} мин STT")
+    if dry:
+        return
+    before = stt_minutes(key)
+    res = run_batches(key, list(range(len(paths))), lambda i: load_audio(paths[i]), per_batch, gap, "ky", ROOT / "data" / "meta" / "synth_stt_cache.jsonl")
+    after = stt_minutes(key)
+    dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    ck = torch.load(model_path, map_location=dev, weights_only=False)
+    cfg = ck["config"]
+    model = build_model(cfg).to(dev)
+    model.load_state_dict(ck["model"])
+    model.eval()
+    hop = int(cfg["hop_sec"] * 16000)
+    sc = TorchScorer(model, int(cfg["window_sec"] * 16000), hop, dev)
+    items = []
+    for p in paths:
+        x = load_audio(p)
+        items.append((x, 0, len(x)))
+    stream, targets = build_sessions(items, None, "clean", hop, 16000, 4.0, seed=11)
+    s = sc.score(stream)
+    score = [float(s[a:b + 1].max()) if b >= a and a < len(s) else 0.0 for a, b in targets]
+    rows, bad = [], []
+    for i, p in enumerate(paths):
+        d = res[i]
+        h = has_akylai(d["text"])
+        no_stt = not d["merged"] and not h
+        reasons = []
+        if no_stt and score[i] < 0.5:
+            reasons.append("stt_no_akylai+model_low")
+        row = {"path": f"{p.parent.name}/{p.name}", "voice": p.parent.name, "voice_id": voice_id.get(p.parent.name, ""),
+               "text": text.get((p.parent.name, p.name), ""), "stt_text": d["text"], "merged": d["merged"], "has_akylai": h,
+               "model_score": f"{score[i]:.4f}", "reasons": "+".join(reasons)}
+        rows.append(row)
+        if reasons:
+            bad.append(row)
+    outs = ((ROOT / "data" / "meta" / "synth_stt.csv", rows),                       # все транскрипты: рабочие данные
+            (ROOT / "configs" / "exclusions" / "synth_both_exclude.csv", bad))     # брак: читает prepare_data.py
+    for path, data in outs:
+        with open(path, "w", encoding="utf-8", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=list(rows[0]))
+            w.writeheader()
+            w.writerows(data)
+    import collections as C
+    cell = C.Counter(("STT есть" if r["has_akylai"] else ("склеено" if r["merged"] else "STT нет"), "модель ≥0.5" if float(r["model_score"]) >= 0.5 else "модель <0.5") for r in rows)
+    print(f"\nминуты STT: было {before['used']}, стало {after['used']} (остаток {after['limit'] - after['used']})")
+    for a_ in ("STT есть", "STT нет", "склеено"):
+        print(f"  {a_:9s} модель ≥0.5: {cell[(a_, 'модель ≥0.5')]:4d}   модель <0.5: {cell[(a_, 'модель <0.5')]:4d}")
+    print(f"брак (оба детектора «нет»): {len(bad)} из {len(rows)}; по голосам: {C.Counter(r['voice'] for r in bad).most_common(8)}")
+    print("файлы: data/meta/synth_stt.csv (все), configs/exclusions/synth_both_exclude.csv (брак).")
+
+
 def main():
     import argparse
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["validate", "clones", "v2neg"])
+    ap.add_argument("mode", choices=["validate", "clones", "v2neg", "synth"])
+    ap.add_argument("--model", default="runs/A_v3/best.pt", help="модель для второго детектора (режим synth)")
     ap.add_argument("--per-batch", type=int, default=120)
     ap.add_argument("--gap", type=float, default=1.5)
     ap.add_argument("--reserve", type=int, default=250, help="сколько минут STT обязательно оставить")
@@ -332,6 +408,8 @@ def main():
         clones(key, a.per_batch, a.gap, a.dry_run)
     elif a.mode == "v2neg":
         v2neg(key, a.per_batch, a.gap, a.dry_run, a.reserve)
+    elif a.mode == "synth":
+        synth(key, a.per_batch, a.gap, a.dry_run, a.model)
 
 
 if __name__ == "__main__":

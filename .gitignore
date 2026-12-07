@@ -1,3 +1,23 @@
 data/
-runs/
 .venv/
+.env
+
+# эксперименты: всё в runs/, кроме финальных весов (A_v3 — из неё экспортирован export/A_v3/akylai.onnx)
+runs/*
+!runs/A_v3/
+runs/A_v3/*
+!runs/A_v3/best.pt
+
+__pycache__/
+*.pyc
+
+# артефакты tests/run_smoke.py (создаются заново при каждом запуске)
+tests/fake/
+tests/fake_prepared/
+tests/runs/
+tests/export/
+tests/reports/
+
+# копия чужой документации akylai.com (оригинал: https://akylai.com/docs/api)
+docs/akylai_api*
+docs/openapi.yaml

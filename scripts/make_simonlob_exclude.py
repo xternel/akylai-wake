@@ -8,7 +8,7 @@
 
 Запуск:
     python scripts/make_simonlob_exclude.py
-Результат: data/meta/simonlob_exclude.csv (читает prepare_data.py, ключ exclude_csv).
+Результат: configs/exclusions/simonlob_exclude.csv (читает prepare_data.py, ключ exclude_csv).
 """
 import csv
 import hashlib
@@ -24,7 +24,7 @@ import soundfile as sf
 ROOT = Path(__file__).resolve().parents[1]
 SIMONLOB_DIR = ROOT / "data" / "raw" / "hf" / "simonlob_2024"
 STATS_CSV = ROOT / "data" / "meta" / "v2_stats.csv"
-OUT_CSV = ROOT / "data" / "meta" / "simonlob_exclude.csv"
+OUT_CSV = ROOT / "configs" / "exclusions" / "simonlob_exclude.csv"
 
 MIN_DUR_MS = 300  # как в find_bad_clips.py
 MIN_RMS_DB = -60.0

@@ -32,7 +32,7 @@ def pick_threshold(args, ck):
         r = r or next(iter(res.values()))
         for op in r["operating_points"]:
             if op["target"] == f"fa={args.fa_target}":
-                return op["threshold"], f"benchmark @ {args.fa_target} FA/h"
+                return op["threshold"], f"{args.threshold_from} @ {args.fa_target} FA/h"  # видно, по какому сплиту
     v = ck.get("val", {})
     if "thr_at_target" in v:
         return v["thr_at_target"], "validation @ target FA/h"

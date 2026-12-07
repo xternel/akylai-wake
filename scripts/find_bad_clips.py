@@ -1,4 +1,4 @@
-"""Список плохих клипов датасета v2: data/meta/v2_stats.csv -> data/meta/v2_bad.csv.
+"""Список плохих клипов датасета v2: data/meta/v2_stats.csv -> configs/exclusions/v2_bad.csv.
 
 Критерии (клип плохой, если выполнен хотя бы один):
     vad_fail  - VAD не нашёл речь (vad_failed_status == 'true')
@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 STATS_CSV = ROOT / "data" / "meta" / "v2_stats.csv"
-BAD_CSV = ROOT / "data" / "meta" / "v2_bad.csv"
+BAD_CSV = ROOT / "configs" / "exclusions" / "v2_bad.csv"
 
 # label=0, но в аудио слышно «Акылай» (проверено на слух); (файл, строка)
 MISLABELED_AKYLAI = {
@@ -29,6 +29,8 @@ MISLABELED_AKYLAI = {
     ("train-00007-of-00008.parquet", 1316),
     ("train-00007-of-00008.parquet", 1690),
     ("train-00007-of-00008.parquet", 1922),
+    # «Агылай» (озвончённое «к»): вариант произношения имени, модель принимает его за «Акылай» с оценкой 1.0
+    ("train-00006-of-00008.parquet", 2665),
 }
 
 MIN_DUR_MS = 300  # как в explore.py: короче этого — обрывок, а не слово
